@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Hisab">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Hisab</title>
+<style>
+:root{
+  --bg:#f3f6f5;--card:#fff;--ink:#16211d;--muted:#66756f;--line:#e2e8e5;
+  --brand:#0f766e;--brand-2:#115e59;--brand-soft:#e6f4f1;
+  --green:#15803d;--green-soft:#e8f6ec;--red:#c2410c;--red-soft:#fdeee6;
+  --r:16px;--shadow:0 1px 2px rgba(0,0,0,.05),0 2px 10px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1412;--card:#17201d;--ink:#e8efec;--muted:#93a39c;--line:#26332e;
+  --brand:#2dd4bf;--brand-2:#14b8a6;--brand-soft:#123a35;
+  --green:#4ade80;--green-soft:#123222;--red:#fb923c;--red-soft:#3a2114;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink)}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 0 8px}
+header.top .wrap{display:flex;align-items:center;gap:8px;min-height:40px}
+header.top h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{border:0;background:var(--card);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;box-shadow:var(--shadow);flex:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:20px;padding:18px 16px;margin-bottom:12px}
+@media (prefers-color-scheme:dark){.hero{color:#06201c}}
+.hero small{opacity:.85}
+.hero .big{font-size:32px;font-weight:700;letter-spacing:.3px;margin:2px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.hero .chip{background:rgba(255,255,255,.16);border:0;color:inherit}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.chip.on{color:#06201c}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{margin:0;border:0;text-align:left;padding:12px 14px}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:19px;display:block;margin:2px 0}
+.stat span{font-size:12px;color:var(--muted)}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.stat.g{background:var(--green-soft)}.stat.r{background:var(--red-soft)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.quick button{border:0;background:var(--card);border-radius:14px;padding:10px 4px;font-size:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px}
+.quick button i{font-style:normal;font-size:22px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}
+.sec-h h2{font-size:15px;margin:0;color:var(--muted);font-weight:600}
+.link{border:0;background:none;color:var(--brand);font-weight:600;padding:4px}
+.list{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.row:last-child{border-bottom:0}
+.av{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--brand-soft);color:var(--brand);font-weight:700}
+.row .mid{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .amt{text-align:right;font-weight:700;white-space:nowrap}
+.row .amt small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.day-h{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding:10px 4px 6px}
+.empty{text-align:center;color:var(--muted);padding:28px 16px}
+.empty i{font-style:normal;font-size:38px;display:block;margin-bottom:6px}
+.search{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;margin-bottom:10px}
+.mnav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:14px;padding:6px;margin-bottom:12px;box-shadow:var(--shadow)}
+.mnav b{font-size:15px}
+.mnav button{border:0;background:var(--bg);width:38px;height:38px;border-radius:10px;font-size:18px}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar>div{height:100%;background:var(--brand);border-radius:6px}
+.subs{padding:0 14px 10px 66px;font-size:13px;color:var(--muted)}
+.subs div{display:flex;justify-content:space-between;padding:2px 0}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.chart .bars{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.chart .bars div{width:40%;max-width:16px;border-radius:4px 4px 0 0;min-height:2px}
+.chart small{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.pbig{text-align:center;padding:18px 14px}
+.pbig .big{font-size:30px;font-weight:800;margin:4px 0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.btn{border:0;border-radius:14px;padding:13px;font-weight:700;background:var(--brand);color:#fff;font-size:15px}
+@media (prefers-color-scheme:dark){.btn{color:#06201c}}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:600}
+.btn.give{background:var(--red-soft);color:var(--red)}
+.btn.take{background:var(--green-soft);color:var(--green)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.block{width:100%}
+.note{font-size:12.5px;color:var(--muted);background:var(--brand-soft);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.warn{background:var(--red-soft);color:var(--red)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
+nav.tabs button{border:0;background:none;padding:8px 0 9px;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.75}
+nav.tabs button.on{color:var(--brand);font-weight:700}
+nav.tabs button.on i{filter:none;opacity:1}
+nav.tabs .plus i{width:50px;height:50px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:30px;margin-top:-22px;filter:none;opacity:1;box-shadow:0 6px 16px rgba(15,118,110,.35)}
+.back{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:none}
+.back.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .22s ease;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.sheet.show{transform:none}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 4px}
+.sheet h3{margin:6px 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:9px 2px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#06201c}}
+.amount{width:100%;font-size:30px;font-weight:700;border:0;border-radius:14px;padding:12px 14px;background:var(--card);margin-bottom:12px;text-align:center}
+.amount:focus,.f input:focus,.f select:focus,.f textarea:focus,.search:focus{outline:2px solid var(--brand);outline-offset:-1px}
+.f{margin-bottom:12px}
+.f label{display:block;font-size:12.5px;color:var(--muted);margin:0 2px 5px;font-weight:600}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 12px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.cats button{border:1px solid transparent;background:var(--card);border-radius:12px;padding:8px 2px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2;min-height:64px}
+.cats button i{font-style:normal;font-size:22px}
+.cats button.on{border-color:var(--brand);background:var(--brand-soft);font-weight:700}
+.dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dir button{border:2px solid transparent;background:var(--card);border-radius:14px;padding:10px;text-align:left}
+.dir button b{display:block;font-size:15px}
+.dir button small{color:var(--muted);font-size:11.5px}
+.dir button.on.give{border-color:var(--red);background:var(--red-soft)}
+.dir button.on.take{border-color:var(--green);background:var(--green-soft)}
+.preview{font-size:13px;text-align:center;margin:-4px 0 12px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#16211d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;z-index:30;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.muted{color:var(--muted)}
+.hero.biz{background:linear-gradient(135deg,#4338ca,#312e81);color:#fff}
+.swh{border:0;background:none;padding:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.swh small{font-size:13px;color:var(--muted)}
+.swc{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--brand-soft);color:var(--brand)}
+.badge.won,.badge.running{background:var(--green-soft);color:var(--green)}
+.badge.lost,.badge.cancelled{background:var(--red-soft);color:var(--red)}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.btns3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.btns3 .btn{padding:11px 4px;font-size:13.5px}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center}
+#lock.show{display:flex}
+.lockbox{text-align:center;width:280px}
+.lockbox h2{margin:6px 0 2px}
+.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--brand)}
+.dots span.on{background:var(--brand)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.pad button{border:0;background:var(--card);height:62px;border-radius:16px;font-size:24px;font-weight:600;box-shadow:var(--shadow)}
+.check{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:11px 12px;margin-bottom:12px;font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--brand)}
+.mini{flex:none;border:0;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;background:var(--brand);color:#fff;white-space:nowrap}
+@media (prefers-color-scheme:dark){.mini{color:#06201c}}
+.mini.ghost{background:var(--bg);color:var(--ink)}
+.bar>div.warnb{background:#f59e0b}.bar>div.overb{background:var(--red)}
+.badge.late{background:var(--red-soft);color:var(--red)}
+.netbox{background:var(--card);border-radius:14px;padding:12px;text-align:center;margin-bottom:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="top"></div></header>
+<main class="wrap" id="view"></main>
+<nav class="tabs"><div class="wrap" id="nav"></div></nav>
+<div class="back" id="back" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"></div>
+<div id="toast"></div>
+<div id="lock"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importJSON(this)">
+<datalist id="agencies"><option value="LGED"><option value="EED"><option value="PWD"><option value="RHD"><option value="DPHE"><option value="BWDB"></datalist>
+
+<script>
+/* ================= Categories ================= */
+// Personal
+const EXP = [
+ ['food','🍚','Food & Groceries','Rice/Lentils/Oil,Fish & Meat,Vegetables,Fruits,Milk & Eggs,Grocery items,Restaurant,Snacks/Tea'],
+ ['home','🏠','Home & House','House rent,Service charge,Repairs,Furniture,Household items,Domestic help'],
+ ['bill','💡','Utility Bills','Electricity,Gas,Water,Internet (Wi-Fi),Dish/Cable TV,Waste collection'],
+ ['mobile','📱','Mobile','Recharge,Data pack,Phone repair'],
+ ['transport','🚌','Transport','Bus/Train,Rickshaw/CNG,Uber/Pathao,Fuel,Car/Bike repair,Parking/Toll'],
+ ['health','🏥','Medical','Doctor,Medicine,Tests/Reports,Hospital,Dental/Eye'],
+ ['edu','🎓','Education','School/College fees,Private tuition,Books & Stationery,Course/Training,Exam fees'],
+ ['family','👨‍👩‍👧','Family','Parents,Spouse,Children,Siblings,Relatives,Money sent home'],
+ ['cloth','👕','Clothing','Clothes,Shoes,Tailor,Laundry'],
+ ['personal','💈','Personal Care','Salon,Cosmetics,Toiletries,Gym'],
+ ['fun','🎬','Entertainment','Outings,Movies,Subscriptions,Sports,Hangouts'],
+ ['travel','✈️','Travel','Tickets,Hotel,Food,Shopping'],
+ ['gift','🎁','Gifts & Events','Wedding,Birthday,Gifts,Invitations,Eid salami given'],
+ ['religion','🕌','Religious & Charity','Zakat,Sadaqah/Donation,Fitra,Qurbani,Mosque/Madrasa,Hajj/Umrah'],
+ ['business','💼','Business Expenses','Goods purchase,Staff salary,Shop/Office rent,Carrying cost,Advertising'],
+ ['loanpay','🏦','Bank/NGO Installments','Bank loan EMI,NGO installment,Credit card bill,Interest'],
+ ['insurance','🛡️','Insurance','Life insurance,Health insurance,Vehicle insurance'],
+ ['saving','📈','Savings & Investment','DPS,Savings certificate,FDR,Shares,Land/Plot,Gold,Samity'],
+ ['tax','🧾','Tax & Charges','Income tax,Bank charges,Cash-out charge,Govt. fees,Fines'],
+ ['electronics','💻','Electronics','Mobile phone,Computer,TV/Fridge/AC,Repairs'],
+ ['vehicle','🏍️','Car/Bike','Purchase,Servicing,Papers/License'],
+ ['agri','🌾','Farming & Livestock','Seeds & Fertilizer,Labor,Irrigation,Animal feed,Livestock purchase'],
+ ['habit','☕','Tea/Paan/Cigarettes','Tea,Paan,Cigarettes'],
+ ['lost','💸','Lost/Wasted','Lost,Stolen,Fraud'],
+ ['other_e','📦','Other Expenses','']
+];
+const INC = [
+ ['salary','💼','Salary','Basic salary,Overtime,Bonus,Increment/Arrears'],
+ ['biz_in','🏪','Business','Sales,Profit,Commission'],
+ ['freelance','💻','Freelance/Online','Client payment,YouTube/Facebook,Other'],
+ ['rent_in','🏘️','Rental Income','House rent,Shop rent,Vehicle rent'],
+ ['agri_in','🌾','Farm Income','Crop sales,Livestock sales,Fish sales'],
+ ['profit','📈','Profit/Dividend','Bank profit,Savings certificate profit,Share dividend,Savings withdrawn'],
+ ['remit','🌍','Remittance','From abroad'],
+ ['tuition_in','📚','Tuition','Private tutoring'],
+ ['gift_in','🎁','Gifts/Salami','Eid salami,Gifts'],
+ ['refund','🔁','Refund','Refund,Cashback'],
+ ['sell','🏷️','Sold Items','Old items,Land/Property'],
+ ['other_i','💰','Other Income','']
+];
+// e-GP contracting business
+const EGP_EXP = [
+ ['tendering','📝','Tender Costs','Tender document fee,e-GP registration/renewal,Pay order/Bank charge,Bank guarantee commission,Estimate & papers,Printing/Photocopy'],
+ ['material','🧱','Materials','Cement,Rod/Steel,Sand,Brick/Khoa,Stone,Bitumen,Pipes/Fittings,Other materials'],
+ ['labor','👷','Labor','Mason,Helper,Daily labor,Site supervisor'],
+ ['subcon','🤝','Sub-contractor','Sub-contractor bill'],
+ ['equip','🚜','Machinery','Machine rent,Fuel,Repairs'],
+ ['carry','🚚','Carrying & Transport','Truck/Pickup,Van,Loading/Unloading'],
+ ['site','🏗️','Site Expenses','Site office,Guard,Water/Electricity,Food/Tea,Tools'],
+ ['testing','🔬','Testing & Lab','Material test,Lab fees'],
+ ['office','🏢','Office & Staff','Staff salary,Office rent,Utilities,Stationery,Mobile/Internet'],
+ ['license','📜','License & Enlistment','LGED enlistment,EED enlistment,Trade license,TIN/VAT/BIN,Renewal fees'],
+ ['travel_b','🚗','Travel & Entertainment','Travel to office/site,Meals,Hospitality'],
+ ['vat_tax','🧾','VAT & Tax (paid)','VAT,AIT,Income tax,Other'],
+ ['other_b','📦','Other Expenses','']
+];
+const EGP_INC = [
+ ['bill','🧾','Work Bill','Running bill,Final bill,Advance'],
+ ['scrap','♻️','Scrap/Material Sale','Scrap,Leftover materials'],
+ ['other_bi','💰','Other Income','']
+];
+// Any other business
+const BIZ_EXP = [
+ ['purchase','📦','Purchase/Stock','Goods,Raw materials'],
+ ['staff','👷','Staff Salary','Salary,Bonus,Food allowance'],
+ ['rent_b','🏢','Rent','Shop rent,Office rent,Warehouse'],
+ ['util_b','💡','Utilities','Electricity,Internet,Water,Gas'],
+ ['carry_b','🚚','Transport','Carrying,Delivery,Travel'],
+ ['marketing','📣','Marketing','Ads,Printing,Boosting'],
+ ['repair_b','🔧','Repairs & Maintenance',''],
+ ['license_b','📜','License & Fees','Trade license,Renewals'],
+ ['bank_b','🏦','Bank Charges & Interest','Bank charge,Loan interest'],
+ ['tax_b','🧾','VAT & Tax',''],
+ ['ent_b','☕','Entertainment',''],
+ ['other_b','📦','Other Expenses','']
+];
+const BIZ_INC = [
+ ['sales','🏪','Sales','Cash sale,Due collected'],
+ ['service','🛠️','Service Income',''],
+ ['commission','🤝','Commission',''],
+ ['other_bi','💰','Other Income','']
+];
+const mkCats = (l,type) => l.map(([id,icon,name,subs]) => ({id,icon,name,type,subs:subs?subs.split(','):[]}));
+const CATSETS = {
+  personal:()=>[...mkCats(EXP,'expense'),...mkCats(INC,'income')],
+  egp:()=>[...mkCats(EGP_EXP,'expense'),...mkCats(EGP_INC,'income')],
+  business:()=>[...mkCats(BIZ_EXP,'expense'),...mkCats(BIZ_INC,'income')]
+};
+const KIND = {personal:'Personal records', egp:'e-GP tender business', business:'Business'};
+const DEFAULT_ACCOUNTS = [
+  {id:'cash',icon:'💵',name:'Cash (in hand)',opening:0},
+  {id:'bkash',icon:'📲',name:'bKash',opening:0},
+  {id:'nagad',icon:'📱',name:'Nagad',opening:0},
+  {id:'bank',icon:'🏦',name:'Bank',opening:0}
+];
+const STATUS = {submitted:['📨','Bid submitted'], won:['🏆','Won'], running:['🚧','Work running'], completed:['✅','Completed'], lost:['❌','Not won'], cancelled:['⛔','Cancelled']};
+const SEC_KIND = {tender:['🔐','Tender security'], performance:['🛡️','Performance security'], retention:['💼','Retention money'], other:['🔒','Other deposit']};
+
+/* ================= Data ================= */
+const KEY = 'amar-hisab-v1';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function newSpace(kind, name, icon){
+  return {id: kind==='personal' ? 'personal' : uid(), kind, name, icon,
+    accounts: kind==='personal' ? DEFAULT_ACCOUNTS.map(a=>({...a})) : [{id:uid(),icon:'💵',name:'Cash',opening:0},{id:uid(),icon:'🏦',name:'Bank',opening:0}],
+    people:[], entries:[], cats:CATSETS[kind](), tenders:[], securities:[], partners:[], recurring:[], budgets:{}};
+}
+const fresh = () => ({v:4, current:'personal', lastBackup:null, pinHash:null,
+  spaces:[newSpace('personal','Personal','👤'), newSpace('egp','e-GP Contracting','🏗️')]});
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function migrate(d){
+  if(!d) return fresh();
+  if(!d.spaces){
+    // Data from the single-section versions (Bangla v1 or English v2) becomes the Personal section
+    if(!d.cats) d.cats = CATSETS.personal();
+    if((d.v||1) < 2){
+      const defs = CATSETS.personal();
+      d.cats = d.cats.map(c => { const n = defs.find(x=>x.id===c.id); return n ? {...c, name:n.name, subs:n.subs} : c; });
+      const oldAcc = {cash:'নগদ (হাতে)', bkash:'বিকাশ', nagad:'নগদ অ্যাপ', bank:'ব্যাংক'};
+      (d.accounts||[]).forEach(a => { if(oldAcc[a.id] && a.name===oldAcc[a.id]) a.name = DEFAULT_ACCOUNTS.find(x=>x.id===a.id).name; });
+    }
+    const p = newSpace('personal','Personal','👤');
+    Object.assign(p, {accounts:d.accounts||p.accounts, people:d.people||[], entries:d.entries||[], cats:d.cats});
+    d = {v:3, current:'personal', lastBackup:d.lastBackup||null, spaces:[p, newSpace('egp','e-GP Contracting','🏗️')]};
+  }
+  d.spaces.forEach(s => { ['accounts','people','entries','tenders','securities','partners','recurring'].forEach(k => s[k] = s[k] || []); s.budgets = s.budgets || {}; });
+  d.v = 4;
+  if(!d.spaces.some(s=>s.id===d.current)) d.current = d.spaces[0].id;
+  return d;
+}
+let db = migrate(load());
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+save();
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+const D = () => db.spaces.find(s=>s.id===db.current) || db.spaces[0];
+const isEgp = () => D().kind==='egp';
+const isBiz = () => D().kind!=='personal';
+const spaceById = id => db.spaces.find(s=>s.id===id);
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const tk = n => '৳' + (Math.round(Math.abs(n)*100)/100).toLocaleString('en-IN');
+const signed = n => (n<-0.001?'−':'') + tk(n);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MS = MONTHS.map(m=>m.slice(0,3));
+const fmtDate = s => { if(!s) return ''; const [y,m,d]=s.split('-'); return `${+d} ${MS[m-1]} ${y}`; };
+const fmtMonth = k => { const [y,m]=k.split('-'); return `${MONTHS[m-1]} ${y}`; };
+const shiftMonth = (k,n) => { let [y,m]=k.split('-').map(Number); m+=n; while(m<1){m+=12;y--;} while(m>12){m-=12;y++;} return `${y}-${String(m).padStart(2,'0')}`; };
+const byDesc = (a,b) => b.date.localeCompare(a.date) || (b.ts||0)-(a.ts||0);
+const byAsc = (a,b) => -byDesc(a,b);
+const cat = id => id==='__forfeit' ? {icon:'🚫',name:'Forfeited securities',subs:[]} : (D().cats.find(c=>c.id===id) || {icon:'📦',name:'Other',subs:[]});
+const acc = (id, sp=D()) => sp.accounts.find(a=>a.id===id) || {icon:'❔',name:'(deleted account)'};
+const person = id => D().people.find(p=>p.id===id) || {name:'(deleted person)'};
+const tender = id => D().tenders.find(t=>t.id===id);
+const tenderLabel = t => t ? `${t.name}${t.agency?` (${t.agency})`:''}` : '';
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2400); }
+
+/* ================= Calculations ================= */
+function personBal(pid, skipId, sp=D()){
+  const p = sp.people.find(x=>x.id===pid); let b = +(p?.opening||0);
+  for(const e of sp.entries) if(e.personId===pid && e.id!==skipId) b += e.type==='give' ? e.amount : e.type==='take' ? -e.amount : 0;
+  return b;
+}
+function accBal(aid, sp=D()){
+  const a = sp.accounts.find(x=>x.id===aid); let b = +(a?.opening||0);
+  for(const e of sp.entries){
+    if(e.type==='transfer'){
+      if(e.accountId===aid) b-=e.amount;
+      if((!e.toSpace || e.toSpace===sp.id) && e.toAccountId===aid) b+=e.amount;
+    }
+    else if(e.accountId===aid) b += (e.type==='income'||e.type==='take') ? e.amount : -e.amount;
+  }
+  for(const o of db.spaces) if(o.id!==sp.id) for(const e of o.entries)
+    if(e.type==='transfer' && e.toSpace===sp.id && e.toAccountId===aid) b+=e.amount;
+  for(const s of sp.securities){ if(s.accountId===aid) b-=s.amount; if(s.status==='returned' && s.retAccountId===aid) b+=s.amount; }
+  return b;
+}
+const spaceCash = sp => sp.accounts.reduce((s,a)=>s+accBal(a.id,sp),0);
+function totals(){
+  let get=0,give=0,nGet=0,nGive=0;
+  for(const p of D().people){ const b=personBal(p.id); if(b>0.001){get+=b;nGet++;} else if(b<-0.001){give-=b;nGive++;} }
+  return {get,give,nGet,nGive,cash:spaceCash(D())};
+}
+function sumPeriod(prefix, sp=D()){
+  let inc=0,exp=0;
+  for(const e of sp.entries) if(e.date.startsWith(prefix)){ if(e.type==='income') inc+=e.amount; if(e.type==='expense') exp+=e.amount; }
+  for(const s of sp.securities) if(s.status==='forfeited' && (s.retDate||s.date).startsWith(prefix)) exp+=s.amount;
+  return {inc,exp};
+}
+const lockedTotal = (sp=D(), tid) => sp.securities.filter(s=>s.status==='locked' && (!tid||s.tenderId===tid)).reduce((a,s)=>a+s.amount,0);
+// Money that came into this section from another section
+const incoming = (sp=D()) => db.spaces.filter(o=>o.id!==sp.id).flatMap(o=>o.entries.filter(e=>e.type==='transfer'&&e.toSpace===sp.id).map(e=>({...e,_in:true,_from:o})));
+const balText = b => b>0.001 ? `To get ${tk(b)}` : b<-0.001 ? `To pay ${tk(b)}` : 'Settled';
+const balCls = b => b>0.001 ? 'pos' : b<-0.001 ? 'neg' : 'muted';
+
+/* ================= Reminders ================= */
+const daysTo = d => Math.round((new Date(d+'T00:00') - new Date(today()+'T00:00'))/864e5);
+const dueLabel = n => n<0 ? `${-n} day${n===-1?'':'s'} overdue` : n===0 ? 'due today' : `due in ${n} day${n===1?'':'s'}`;
+function waLink(phone, text){ let d=(phone||'').replace(/\D/g,''); if(d.startsWith('01') && d.length===11) d='88'+d; return `https://wa.me/${d}?text=${encodeURIComponent(text)}`; }
+const recurNext = r => r.lastDone ? shiftMonth(r.lastDone,1) : (r.startMonth||today().slice(0,7));
+const recurDate = r => `${recurNext(r)}-${String(r.day).padStart(2,'0')}`;
+const recurDue = r => recurDate(r) <= today();
+const monthSpent = (cid,m,sp=D()) => sp.entries.filter(e=>e.type==='expense'&&e.cat===cid&&e.date.startsWith(m)).reduce((a,e)=>a+e.amount,0);
+// Everything in a section that needs the user's attention, soonest first
+function alerts(sp=D()){
+  const out=[], mk=today().slice(0,7);
+  for(const p of sp.people) if(p.dueDate){ const b=personBal(p.id,null,sp); if(Math.abs(b)>0.001){ const n=daysTo(p.dueDate); if(n<=3) out.push({k:'due',n,p,b}); } }
+  for(const s of sp.securities) if(s.status==='locked' && s.expectedBack){ const n=daysTo(s.expectedBack); if(n<=7) out.push({k:'sec',n,s}); }
+  for(const r of sp.recurring) if(recurDue(r)) out.push({k:'rec',n:daysTo(recurDate(r)),r});
+  for(const [cid,lim] of Object.entries(sp.budgets)){ const s=monthSpent(cid,mk,sp); if(lim>0 && s>=lim*0.8) out.push({k:'bud',n:99,cid,lim,spent:s}); }
+  return out.sort((a,b)=>a.n-b.n);
+}
+function attentionHTML(){
+  const a=alerts(); if(!a.length) return '';
+  return `<div class="sec-h"><h2>⚠️ Needs attention (${a.length})</h2></div><div class="list">${a.map(x=>{
+    if(x.k==='due') return `<button class="row" onclick="go('person',{pid:'${x.p.id}'})"><div class="av">⏰</div>
+      <div class="mid"><div class="t">${x.b>0?`${esc(x.p.name)} owes you`:`Pay ${esc(x.p.name)}`}</div><div class="s"><span class="badge ${x.n<0?'late':''}">${dueLabel(x.n)}</span> ${fmtDate(x.p.dueDate)}</div></div>
+      <div class="amt ${balCls(x.b)}">${tk(x.b)}</div></button>`;
+    if(x.k==='sec'){ const [ic,l]=SEC_KIND[x.s.kind]||SEC_KIND.other, t=tender(x.s.tenderId);
+      return `<button class="row" onclick="openSecurity({id:'${x.s.id}'})"><div class="av">${ic}</div>
+      <div class="mid"><div class="t">${l}${t?` · ${esc(t.name)}`:''}</div><div class="s"><span class="badge ${x.n<0?'late':''}">${x.n<0?`${-x.n} days late`:x.n===0?'due back today':`due back in ${x.n} days`}</span> follow up to get it back</div></div>
+      <div class="amt">${tk(x.s.amount)}</div></button>`; }
+    if(x.k==='rec'){ const c=cat(x.r.cat);
+      return `<div class="row"><div class="av">${c.icon}</div>
+      <div class="mid"><div class="t">${esc(c.name)}</div><div class="s">${tk(x.r.amount)} · ${fmtDate(recurDate(x.r))}${x.r.note?` · ${esc(x.r.note)}`:''}</div></div>
+      <button class="mini" onclick="openEntry({recurId:'${x.r.id}'})">Add</button><button class="mini ghost" onclick="recurSkip('${x.r.id}')">Skip</button></div>`; }
+    const c=cat(x.cid), pct=Math.round(x.spent/x.lim*100);
+    return `<button class="row" onclick="go('report',{month:today().slice(0,7),rmode:'month'})"><div class="av">${c.icon}</div>
+      <div class="mid"><div class="t">${esc(c.name)}</div><div class="s">${pct>100?'Over budget':'Budget almost used'} · ${tk(x.spent)} of ${tk(x.lim)}</div></div>
+      <div class="amt ${pct>100?'neg':''}">${pct}%<small>used</small></div></button>`;
+  }).join('')}</div>`;
+}
+function remindPerson(pid){
+  const p=person(pid), b=personBal(pid), due=p.dueDate?` (${fmtDate(p.dueDate)})`:'';
+  const txt=`আসসালামু আলাইকুম ${p.name}, আপনার কাছে আমার পাওনা ${tk(b)}${due}। সুবিধামতো পরিশোধ করলে কৃতজ্ঞ থাকব। ধন্যবাদ।\n\nReminder: ${tk(b)} is due to me${due}. Thank you.`;
+  if(p.phone) window.open(waLink(p.phone,txt),'_blank');
+  else if(navigator.share) navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('Reminder copied. Add a phone number to send it on WhatsApp directly.'));
+}
+function openDue(pid){
+  const p=person(pid);
+  openSheet(`<h3>Due date · ${esc(p.name)}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Payment due on</label><input id="d-date" type="date" value="${esc(p.dueDate||'')}"></div>
+  <div class="note">A reminder shows on Home from 3 days before this date until the balance is settled.</div>
+  <button class="btn block" onclick="saveDue('${pid}')">✓ Save</button>
+  ${p.dueDate?`<button class="btn ghost block" style="margin-top:10px" onclick="saveDue('${pid}',true)">Remove due date</button>`:''}`);
+}
+function saveDue(pid,clear){ const p=D().people.find(x=>x.id===pid); const v=clear?'':$('#d-date').value; if(!clear&&!v) return toast('Pick a date'); p.dueDate=v; save(); closeSheet(); render(); }
+
+/* ---- Repeating entries ---- */
+function recurSkip(id){ const r=D().recurring.find(x=>x.id===id); r.lastDone=recurNext(r); save(); toast(`Skipped for ${fmtMonth(r.lastDone)}`); render(); }
+function openRecur(id){
+  const r=D().recurring.find(x=>x.id===id), c=cat(r.cat);
+  openSheet(`<h3>Repeating entry<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="card">${c.icon} <b>${esc(c.name)}</b>${r.sub?` › ${esc(r.sub)}`:''} <span class="muted">(${r.type})</span></div>
+  <div class="f2"><div class="f"><label>Usual amount</label><input id="r-amt" type="number" inputmode="decimal" step="any" value="${r.amount}"></div>
+  <div class="f"><label>Day of month (1–28)</label><input id="r-day" type="number" inputmode="numeric" min="1" max="28" value="${r.day}"></div></div>
+  <div class="f"><label>Note</label><input id="r-note" value="${esc(r.note||'')}"></div>
+  <p class="muted" style="font-size:12.5px">Next one: ${fmtDate(recurDate(r))}. On that day it shows on Home under "Needs attention", ready to add with one tap. You can change the amount before saving if it's different that month.</p>
+  <button class="btn block" onclick="saveRecur('${id}')">✓ Save</button>
+  <button class="btn danger block" style="margin-top:10px" onclick="delRecur('${id}')">🗑️ Stop repeating</button>`);
+}
+function saveRecur(id){
+  const r=D().recurring.find(x=>x.id===id), a=num($('#r-amt').value), d=Math.round(num($('#r-day').value));
+  if(!(a>0)) return toast('Enter an amount'); if(d<1||d>28) return toast('Day must be 1 to 28');
+  Object.assign(r,{amount:a,day:d,note:$('#r-note').value.trim()}); save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delRecur(id){ if(!confirm('Stop repeating this entry? Entries already added stay.')) return; D().recurring=D().recurring.filter(x=>x.id!==id); save(); closeSheet(); render(); }
+
+/* ---- Budgets ---- */
+function budgetWarn(e){
+  if(e.type!=='expense') return ''; const lim=D().budgets[e.cat]; if(!lim) return '';
+  const pct=Math.round(monthSpent(e.cat,e.date.slice(0,7))/lim*100);
+  return pct>100 ? ` · ⚠️ Over ${cat(e.cat).name} budget (${pct}%)` : pct>=80 ? ` · ${pct}% of ${cat(e.cat).name} budget used` : '';
+}
+function budgetCard(m){
+  const b=Object.entries(D().budgets);
+  if(!b.length) return `<button class="btn ghost block" style="margin-bottom:12px" onclick="openBudgets()">📊 Set monthly budgets</button>`;
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Budgets</b><button class="link" onclick="openBudgets()">Edit</button></div>
+  ${b.map(([cid,lim])=>{ const s=monthSpent(cid,m), pct=lim?s/lim*100:0, c=cat(cid);
+    return `<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${c.icon} ${esc(c.name)}</span><span class="${pct>100?'neg':''}">${tk(s)} / ${tk(lim)}</span></div>
+    <div class="bar"><div class="${pct>100?'overb':pct>=80?'warnb':''}" style="width:${Math.min(100,pct).toFixed(1)}%"></div></div></div>`; }).join('')}</div>`;
+}
+function openBudgets(){
+  const sp=D();
+  openSheet(`<h3>Monthly budgets<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="note">The most you want to spend in each category per month. Leave blank for no limit. You'll be warned at 80% and when you go over.</div>
+  ${sp.cats.filter(c=>c.type==='expense').map(c=>`<div class="f2" style="align-items:center;margin-bottom:8px"><span style="font-size:14px">${c.icon} ${esc(c.name)}</span>
+    <input class="search" style="margin:0" data-bud="${c.id}" type="number" inputmode="decimal" step="any" placeholder="৳ no limit" value="${sp.budgets[c.id]||''}"></div>`).join('')}
+  <button class="btn block" style="margin-top:8px" onclick="saveBudgets()">✓ Save budgets</button>`);
+}
+function saveBudgets(){ const b={}; document.querySelectorAll('[data-bud]').forEach(i=>{ const v=num(i.value); if(v>0) b[i.dataset.bud]=v; }); D().budgets=b; save(); closeSheet(); toast('Budgets saved ✓'); render(); }
+
+/* ---- PIN lock (a screen lock: it keeps others from opening the app, it doesn't encrypt the data) ---- */
+async function hashPin(p){
+  const s='my-hisab:'+p;
+  if(window.crypto && crypto.subtle){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return 'x'+h;
+}
+let pinBuf='';
+function showLock(msg){ pinBuf=''; closeSheet(); $('#lock').classList.add('show'); drawLock(msg); }
+function drawLock(msg){
+  $('#lock').innerHTML = `<div class="lockbox"><div style="font-size:40px">🔒</div><h2>My Hisab</h2><p class="muted">${msg||'Enter your PIN'}</p>
+  <div class="dots">${[0,1,2,3].map(i=>`<span class="${i<pinBuf.length?'on':''}"></span>`).join('')}</div>
+  <div class="pad">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinKey('${k}')" aria-label="${k==='⌫'?'Delete':k}">${k}</button>`).join('')}</div>
+  <button class="link" onclick="forgotPin()">Forgot PIN?</button></div>`;
+}
+async function pinKey(k){
+  if(k==='⌫') pinBuf=pinBuf.slice(0,-1); else if(pinBuf.length<4) pinBuf+=k;
+  drawLock();
+  if(pinBuf.length===4){ const ok = await hashPin(pinBuf)===db.pinHash; pinBuf=''; if(ok) $('#lock').classList.remove('show'); else drawLock('Wrong PIN, try again'); }
+}
+function forgotPin(){
+  if(!confirm("Without the PIN the app can't be opened. The only way back in is to erase all records on this phone and then restore them from your backup file (Settings → Restore). Continue?")) return;
+  if(prompt('Type DELETE to erase everything and start over')!=='DELETE') return;
+  db=fresh(); save(); $('#lock').classList.remove('show'); toast('Erased. Restore your backup from Settings.'); go('settings');
+}
+function openPinSetup(){
+  const pinIn = id => `<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">`;
+  openSheet(`<h3>App lock<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  ${db.pinHash?`<div class="f"><label>Current PIN</label>${pinIn('pin-cur')}</div>`:''}
+  <div class="f2"><div class="f"><label>New 4-digit PIN</label>${pinIn('pin-new')}</div><div class="f"><label>Repeat new PIN</label>${pinIn('pin-rep')}</div></div>
+  <div class="note">The app asks for this PIN when it opens, and again after it has been in the background for a minute. If you forget it, the only way back in is to erase and restore from a backup, so keep your backups up to date.</div>
+  <button class="btn block" onclick="savePin()">✓ ${db.pinHash?'Change PIN':'Turn on PIN lock'}</button>
+  ${db.pinHash?`<button class="btn danger block" style="margin-top:10px" onclick="savePin(true)">Turn off PIN lock</button>`:''}`);
+}
+async function savePin(off){
+  if(db.pinHash && await hashPin($('#pin-cur').value)!==db.pinHash) return toast('Current PIN is wrong');
+  if(off){ db.pinHash=null; save(); closeSheet(); toast('PIN lock turned off'); render(); return; }
+  const n=$('#pin-new').value, r=$('#pin-rep').value;
+  if(!/^\d{4}$/.test(n)) return toast('PIN must be 4 digits'); if(n!==r) return toast("The two PINs don't match");
+  db.pinHash=await hashPin(n); save(); closeSheet(); toast('PIN lock is on ✓'); render();
+}
+
+/* ================= State & navigation ================= */
+const state = { tab:'home', pid:null, tid:null, month:today().slice(0,7), etype:'all', pf:'all', tf:'all', sf:'locked', q:'', eq:'', tq:'', rmode:'month', open:{} };
+function go(tab, extra={}){ Object.assign(state,{tab},extra); render(); window.scrollTo(0,0); }
+function render(){
+  if(!isEgp() && ['tenders','tender','securities'].includes(state.tab)) state.tab='home';
+  const second = isEgp() ? ['tenders','📑','Tenders'] : ['people','🤝','Dues'];
+  const active = {person:'people', tender:'tenders', securities:'tenders'}[state.tab] || state.tab;
+  $('#nav').innerHTML = [['home','🏠','Home'], second, null, ['entries','📒','History'], ['report','📊','Reports']].map(b => b
+    ? `<button class="${active===b[0]?'on':''}" onclick="go('${b[0]}')"><i>${b[1]}</i>${b[2]}</button>`
+    : `<button class="plus" onclick="openEntry()" aria-label="New entry"><i>+</i>Add</button>`).join('');
+  const V = {home:vHome, people:vPeople, person:vPerson, entries:vEntries, report:vReport, settings:vSettings, tenders:vTenders, tender:vTender, securities:vSecurities}[state.tab] || vHome;
+  V();
+}
+const setTop = (title, left='', right='') => $('#top').innerHTML = `${left}<h1>${title}</h1>${right}`;
+const backBtn = to => `<button class="icon-btn" onclick="go('${to}')" aria-label="Back">←</button>`;
+const swChip = () => `<button class="chip swc" onclick="openSwitch()">${D().icon} ${esc(D().name)} ▾</button>`;
+
+/* ================= Sections ================= */
+function openSwitch(){
+  openSheet(`<h3>Sections<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="list">${db.spaces.map(s=>`<button class="row" onclick="switchTo('${s.id}')"><div class="av">${s.icon}</div>
+    <div class="mid"><div class="t">${esc(s.name)} ${s.id===db.current?'<span class="badge">Open</span>':''}</div><div class="s">${KIND[s.kind]}</div></div>
+    <div class="amt ${spaceCash(s)<0?'neg':''}">${signed(spaceCash(s))}<small>balance</small></div></button>`).join('')}</div>
+  <button class="btn block" onclick="openSpace()">+ Add a business</button>
+  <div class="note" style="margin-top:12px">Each section keeps its own accounts, people, categories and records. Personal and business money don't mix. To move money between them, use a <b>Transfer</b>.</div>`);
+}
+function switchTo(id){ db.current=id; save(); closeSheet(); go('home'); }
+function openSpace(id){
+  const s = id ? spaceById(id) : {name:'',icon:'🏪',kind:'business'};
+  openSheet(`<h3>${id?'Edit section':'New business'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  ${id?'':`<div class="f"><label>Type</label><select id="s-kind"><option value="business">General business (shop, trading, service…)</option><option value="egp">e-GP / tender contracting</option></select></div>`}
+  <div class="f2"><div class="f" style="max-width:90px"><label>Icon</label><input id="s-icon" value="${esc(s.icon)}" maxlength="4"></div>
+  <div class="f"><label>Name *</label><input id="s-name" value="${esc(s.name)}" placeholder="e.g. Rahman Traders"></div></div>
+  <button class="btn block" onclick="saveSpace('${id||''}')">✓ Save</button>
+  ${id && s.kind!=='personal'?`<button class="btn danger block" style="margin-top:10px" onclick="delSpace('${id}')">🗑️ Delete this section and all its records</button>`:''}`);
+}
+function saveSpace(id){
+  const name=$('#s-name').value.trim(); if(!name) return toast('Enter a name');
+  const icon=$('#s-icon').value.trim()||'🏪';
+  if(id){ Object.assign(spaceById(id),{name,icon}); save(); closeSheet(); render(); return; }
+  const s=newSpace($('#s-kind').value,name,icon); db.spaces.push(s); db.current=s.id; save(); closeSheet(); toast('Section added ✓'); go('home');
+}
+function delSpace(id){
+  const s=spaceById(id);
+  if(prompt(`Everything in "${s.name}" (${s.entries.length} transactions) will be deleted for good. Type DELETE to confirm.`)!=='DELETE') return toast('Nothing was deleted');
+  db.spaces.forEach(o=>o.entries=o.entries.filter(e=>!(e.type==='transfer'&&e.toSpace===id)));
+  db.spaces=db.spaces.filter(x=>x.id!==id); db.current='personal'; save(); closeSheet(); toast('Section deleted'); go('home');
+}
+
+/* ================= Entry rows ================= */
+function entryInfo(e){
+  if(e._in) return {icon:'📥', title:`From ${e._from.name}: ${acc(e.accountId,e._from).name} → ${acc(e.toAccountId).name}`};
+  if(e.bill) return {icon:'🧾', title:`${e.sub||'Bill'}${tender(e.tenderId)?` · ${tender(e.tenderId).name}`:''}`};
+  if(e.type==='expense'||e.type==='income'){ const c=cat(e.cat); return {icon:c.icon, title:c.name + (e.sub?` › ${e.sub}`:'')}; }
+  if(e.type==='give') return {icon:'⬆️', title:`Gave to ${person(e.personId).name}`};
+  if(e.type==='take') return {icon:'⬇️', title:`Received from ${person(e.personId).name}`};
+  const to = e.toSpace && e.toSpace!==D().id ? spaceById(e.toSpace) : null;
+  return {icon:to?'📤':'🔄', title: to ? `To ${to.name}: ${acc(e.accountId).name} → ${acc(e.toAccountId,to).name}` : `${acc(e.accountId).name} → ${acc(e.toAccountId).name}`};
+}
+function entryRow(e, showDate=true){
+  const i = entryInfo(e);
+  const out = e.type==='transfer' && e.toSpace && e.toSpace!==D().id && !e._in;
+  const plus = e._in || e.type==='income'||e.type==='take', minus = out || e.type==='expense'||e.type==='give';
+  const t = !e.bill && e.tenderId ? tender(e.tenderId) : null;
+  const sub = [showDate?fmtDate(e.date):'', e.type!=='transfer'?acc(e.accountId).name:'', e.bill?`Gross ${tk(e.bill.gross)}`:'', t?t.name:'', e.note].filter(Boolean).join(' · ');
+  const click = e._in ? `toast('This came from ${esc(e._from.name).replace(/'/g,"\\'")}. Edit it there.')` : e.bill ? `openBill({id:'${e.id}'})` : `openEntry({id:'${e.id}'})`;
+  return `<button class="row" onclick="${click}">
+    <div class="av">${i.icon}</div>
+    <div class="mid"><div class="t">${esc(i.title)}</div><div class="s">${esc(sub)}</div></div>
+    <div class="amt ${plus?'pos':minus?'neg':''}">${plus?'+':minus?'−':''}${tk(e.amount)}</div></button>`;
+}
+function secRow(s){
+  const [ic,label]=SEC_KIND[s.kind]||SEC_KIND.other, t=tender(s.tenderId);
+  const st = s.status==='locked'?'Locked':s.status==='returned'?`Returned ${fmtDate(s.retDate)}`:`Forfeited ${fmtDate(s.retDate)}`;
+  return `<button class="row" onclick="openSecurity({id:'${s.id}'})"><div class="av">${ic}</div>
+    <div class="mid"><div class="t">${label}${t?` · ${esc(t.name)}`:''}</div><div class="s">${esc([fmtDate(s.date), s.accountId?acc(s.accountId).name:'Kept back from bill', s.status==='locked'&&s.expectedBack?`back by ${fmtDate(s.expectedBack)}`:'', s.note].filter(Boolean).join(' · '))}</div></div>
+    <div class="amt ${s.status==='forfeited'?'neg':s.status==='returned'?'pos':''}">${tk(s.amount)}<small>${st}</small></div></button>`;
+}
+
+/* ================= Home ================= */
+function vHome(){
+  const sp=D(), biz=isBiz(), egp=isEgp();
+  setTop(`<button class="swh" onclick="openSwitch()">${sp.icon} ${esc(sp.name)} <small>▾</small></button>`,'',`<button class="icon-btn" onclick="go('settings')" aria-label="Settings">⚙️</button>`);
+  const mk=today().slice(0,7), t = totals(), m = sumPeriod(mk);
+  const recent = [...sp.entries, ...incoming()].sort(byDesc).slice(0,8);
+  const due = sp.people.map(p=>({p,b:personBal(p.id)})).filter(x=>Math.abs(x.b)>0.001).sort((a,b)=>Math.abs(b.b)-Math.abs(a.b)).slice(0,5);
+  const allEntries = db.spaces.reduce((n,s)=>n+s.entries.length,0);
+  const needBackup = allEntries>5 && (!db.lastBackup || Date.now()-db.lastBackup > 7*864e5);
+  const quick = egp ? [['openEntry({type:\'expense\'})','🛒','Expense'],['openBill()','🧾','Work bill'],['openTender()','📑','New tender'],['openSecurity()','🔐','Security']]
+    : biz ? [['openEntry({type:\'expense\'})','🛒','Expense'],['openEntry({type:\'income\'})','💰','Income/Sale'],['openEntry({type:\'give\'})','⬆️','I gave'],['openEntry({type:\'take\'})','⬇️','I received']]
+    : [['openEntry({type:\'expense\'})','🛒','Expense'],['openEntry({type:\'income\'})','💰','Income'],['openEntry({type:\'give\'})','⬆️','I gave'],['openEntry({type:\'take\'})','⬇️','I received']];
+  let egpCards='';
+  if(egp){
+    const active = sp.tenders.filter(x=>x.status==='won'||x.status==='running').length;
+    const bids = sp.tenders.filter(x=>(x.submitDate||'').startsWith(mk)).length;
+    const tcost = sp.entries.filter(e=>e.type==='expense'&&e.cat==='tendering'&&e.date.startsWith(mk)).reduce((a,e)=>a+e.amount,0);
+    egpCards = `<div class="grid2">
+      <button class="card stat" onclick="go('tenders',{tf:'active'})"><small>Works running</small><b>${active}</b><span>${sp.tenders.length} tender${sp.tenders.length===1?"":"s"} in total</span></button>
+      <button class="card stat" onclick="go('securities',{sf:'locked'})"><small>Locked in securities</small><b>${tk(lockedTotal())}</b><span>money to get back</span></button>
+      <button class="card stat" onclick="go('report',{month:mk,rmode:'month'})"><small>Tender costs this month</small><b class="neg">${tk(tcost)}</b><span>${bids} bid${bids===1?'':'s'} submitted</span></button>
+      <button class="card stat" onclick="go('tenders',{tf:'all'})"><small>Tenders</small><b>📑 Open list</b><span>bids, works, bills</span></button>
+    </div>`;
+  }
+  const others = db.spaces.filter(s=>s.kind!=='personal');
+  $('#view').innerHTML = `
+  ${needBackup?`<div class="note warn" onclick="exportJSON()">⚠️ No backup in over a week. Tap here to download a backup file.</div>`:''}
+  <section class="hero ${biz?'biz':''}">
+    <small>${biz?'Business money (all accounts)':'Total money across all accounts'}</small>
+    <div class="big">${signed(t.cash)}</div>
+    <div class="chips">${sp.accounts.map(a=>`<span class="chip">${a.icon} ${esc(a.name)}: ${signed(accBal(a.id))}</span>`).join('')}</div>
+  </section>
+  ${attentionHTML()}
+  ${egpCards}
+  <div class="grid2">
+    <button class="card stat" onclick="go('report',{month:mk,rmode:'month'})"><small>Income this month</small><b class="pos">${tk(m.inc)}</b><span>${MONTHS[new Date().getMonth()]}</span></button>
+    <button class="card stat" onclick="go('report',{month:mk,rmode:'month'})"><small>Expenses this month</small><b class="neg">${tk(m.exp)}</b><span>${biz?'Profit':'Left'}: ${signed(m.inc-m.exp)}</span></button>
+    <button class="card stat g" onclick="go('people',{pf:'get'})"><small>I will get</small><b class="pos">${tk(t.get)}</b><span>from ${t.nGet} ${t.nGet===1?'person':'people'}</span></button>
+    <button class="card stat r" onclick="go('people',{pf:'give'})"><small>I have to pay</small><b class="neg">${tk(t.give)}</b><span>to ${t.nGive} ${t.nGive===1?'person':'people'}</span></button>
+  </div>
+  <div class="quick">${quick.map(([f,i,l])=>`<button onclick="${f}"><i>${i}</i>${l}</button>`).join('')}</div>
+  ${!biz?`<div class="sec-h"><h2>My businesses</h2><button class="link" onclick="openSpace()">+ Add</button></div>
+  ${others.length?`<div class="list">${others.map(s=>{ const p=sumPeriod(mk,s), pr=p.inc-p.exp, na=alerts(s).length; return `<button class="row" onclick="switchTo('${s.id}')"><div class="av">${s.icon}</div>
+    <div class="mid"><div class="t">${esc(s.name)}</div><div class="s">Profit this month: ${signed(pr)}${na?` · ⚠️ ${na} reminder${na>1?'s':''}`:''}</div></div>
+    <div class="amt">${signed(spaceCash(s))}<small>balance</small></div></button>`;}).join('')}</div>`:`<div class="card empty" style="padding:16px">No businesses yet.</div>`}`:''}
+  ${due.length?`<div class="sec-h"><h2>Biggest dues</h2><button class="link" onclick="go('people')">See all</button></div>
+  <div class="list">${due.map(({p,b})=>personRow(p,b)).join('')}</div>`:''}
+  <div class="sec-h"><h2>Recent transactions</h2>${recent.length?`<button class="link" onclick="go('entries')">See all</button>`:''}</div>
+  ${recent.length?`<div class="list">${recent.map(e=>entryRow(e)).join('')}</div>`:
+  `<div class="card empty"><i>📝</i>Nothing recorded in ${esc(sp.name)} yet.<br>Tap the <b>+</b> button below to add an entry.</div>`}`;
+}
+
+/* ================= Dues (people) ================= */
+function personRow(p,b){
+  return `<button class="row" onclick="go('person',{pid:'${p.id}'})">
+    <div class="av">${esc((p.name||'?').trim()[0]||'?')}</div>
+    <div class="mid"><div class="t">${esc(p.name)}</div><div class="s">${p.dueDate&&Math.abs(b)>0.001?`<span class="badge ${daysTo(p.dueDate)<0?'late':''}">${dueLabel(daysTo(p.dueDate))}</span> `:''}${esc(p.phone||p.note||'')}</div></div>
+    <div class="amt ${balCls(b)}">${Math.abs(b)>0.001?tk(b):'✓'}<small>${b>0.001?'I will get':b<-0.001?'I have to pay':'Settled'}</small></div></button>`;
+}
+function vPeople(){
+  setTop('Dues', isEgp()?backBtn('home'):'', swChip()+`<button class="icon-btn" onclick="openPerson()" aria-label="Add person">➕</button>`);
+  const t = totals();
+  $('#view').innerHTML = `
+  <div class="grid2">
+    <div class="card stat g"><small>Total to get</small><b class="pos">${tk(t.get)}</b><span>from ${t.nGet} ${t.nGet===1?'person':'people'}</span></div>
+    <div class="card stat r"><small>Total to pay</small><b class="neg">${tk(t.give)}</b><span>to ${t.nGive} ${t.nGive===1?'person':'people'}</span></div>
+  </div>
+  ${isBiz()?`<div class="note">Add suppliers, sub-contractors, customers and partners here to track what you owe each other in this business.</div>`:''}
+  <input class="search" placeholder="🔍 Search by name or phone" value="${esc(state.q)}" oninput="state.q=this.value;peopleList()">
+  <div class="chips" style="margin-bottom:10px">
+    ${[['all','Everyone'],['get','I will get'],['give','I have to pay'],['settled','Settled']].map(([k,l])=>`<button class="chip ${state.pf===k?'on':''}" onclick="state.pf='${k}';vPeople()">${l}</button>`).join('')}
+  </div>
+  <div id="plist"></div>`;
+  peopleList();
+}
+function peopleList(){
+  const q = state.q.trim().toLowerCase();
+  let rows = D().people.map(p=>({p,b:personBal(p.id)}))
+    .filter(({p})=>!q || (p.name+' '+(p.phone||'')).toLowerCase().includes(q))
+    .filter(({b})=> state.pf==='all' || (state.pf==='get'&&b>0.001) || (state.pf==='give'&&b<-0.001) || (state.pf==='settled'&&Math.abs(b)<=0.001));
+  rows.sort((a,b)=>Math.abs(b.b)-Math.abs(a.b) || a.p.name.localeCompare(b.p.name));
+  $('#plist').innerHTML = rows.length ? `<div class="list">${rows.map(({p,b})=>personRow(p,b)).join('')}</div>` :
+    `<div class="card empty"><i>🤝</i>${D().people.length?'Nobody matches this filter.':'No one added yet.'}<br><br><button class="btn" onclick="openPerson()">+ Add a person</button></div>`;
+}
+function vPerson(){
+  const p = D().people.find(x=>x.id===state.pid); if(!p) return go('people');
+  setTop(esc(p.name), backBtn('people'), `<button class="icon-btn" onclick="openPerson('${p.id}')" aria-label="Edit">✏️</button>`);
+  const b = personBal(p.id);
+  const list = D().entries.filter(e=>e.personId===p.id).sort(byAsc);
+  let run = +(p.opening||0); const rows=[]; let gave=0,got=0;
+  if(run) rows.push({opening:true,bal:run});
+  for(const e of list){ run += e.type==='give'?e.amount:-e.amount; if(e.type==='give') gave+=e.amount; else got+=e.amount; rows.push({e,bal:run}); }
+  rows.reverse();
+  $('#view').innerHTML = `
+  <div class="card pbig">
+    <div class="muted">${b>0.001?'They owe me':b<-0.001?'I owe them':'All settled'}</div>
+    <div class="big ${balCls(b)}">${Math.abs(b)>0.001?tk(b):'✓ ৳0'}</div>
+    <div class="muted" style="font-size:13px">Total given ${tk(gave)} · Total received ${tk(got)}${p.opening?` · Opening balance: ${balText(+p.opening)}`:''}</div>
+    ${p.dueDate&&Math.abs(b)>0.001?`<div style="margin-top:8px"><span class="badge ${daysTo(p.dueDate)<0?'late':''}">⏰ Due ${fmtDate(p.dueDate)} · ${dueLabel(daysTo(p.dueDate))}</span></div>`:''}
+    ${p.phone?`<div style="margin-top:8px"><a class="link" href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a></div>`:''}
+    ${p.note?`<div class="muted" style="font-size:13px;margin-top:4px">${esc(p.note)}</div>`:''}
+  </div>
+  <div class="btns">
+    <button class="btn give" onclick="openEntry({type:'give',personId:'${p.id}'})">⬆️ I gave</button>
+    <button class="btn take" onclick="openEntry({type:'take',personId:'${p.id}'})">⬇️ I received</button>
+  </div>
+  ${b>0.001?`<button class="btn take block" style="margin-bottom:10px" onclick="remindPerson('${p.id}')">💬 Send payment reminder on WhatsApp</button>`:''}
+  ${Math.abs(b)>0.001?`<button class="btn ghost block" style="margin-bottom:10px" onclick="openDue('${p.id}')">⏰ ${p.dueDate?'Change':'Set'} due date</button>`:''}
+  <button class="btn ghost block" style="margin-bottom:12px" onclick="sharePerson('${p.id}')">📤 Share full statement</button>
+  <div class="sec-h"><h2>Transaction history (${list.length})</h2></div>
+  ${rows.length?`<div class="list">${rows.map(r=> r.opening ?
+    `<div class="row"><div class="av">📌</div><div class="mid"><div class="t">Opening balance</div><div class="s">Before using this app</div></div><div class="amt ${balCls(r.bal)}">${tk(r.bal)}<small>${balText(r.bal)}</small></div></div>` :
+    `<button class="row" onclick="openEntry({id:'${r.e.id}'})"><div class="av">${r.e.type==='give'?'⬆️':'⬇️'}</div>
+      <div class="mid"><div class="t ${r.e.type==='give'?'neg':'pos'}">${r.e.type==='give'?'Gave':'Received'} ${tk(r.e.amount)}</div>
+      <div class="s">${esc([fmtDate(r.e.date),acc(r.e.accountId).name,tender(r.e.tenderId)?.name,r.e.note].filter(Boolean).join(' · '))}</div></div>
+      <div class="amt ${balCls(r.bal)}" style="font-size:13px">${Math.abs(r.bal)>0.001?tk(r.bal):'৳0'}<small>${r.bal>0.001?'to get':r.bal<-0.001?'to pay':'even'}</small></div></button>`).join('')}</div>`
+  : `<div class="card empty"><i>📄</i>No transactions yet.</div>`}`;
+}
+function sharePerson(pid){
+  const p = person(pid), b = personBal(pid);
+  const list = D().entries.filter(e=>e.personId===pid).sort(byAsc);
+  let txt = `Statement: ${p.name}\n----------------\n`;
+  if(+p.opening) txt += `Opening balance: ${balText(+p.opening)}\n`;
+  for(const e of list) txt += `${fmtDate(e.date)} — ${e.type==='give'?'I gave':'I received'} ${tk(e.amount)}${e.note?` (${e.note})`:''}\n`;
+  txt += `----------------\n${b>0.001?`You owe me: ${tk(b)}`:b<-0.001?`I owe you: ${tk(b)}`:'All settled, nothing due.'}`;
+  if(navigator.share) navigator.share({text:txt}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('Statement copied, paste it to send'));
+  else prompt('Copy this:', txt);
+}
+
+/* ================= Tenders (e-GP) ================= */
+function tenderStats(tid){
+  const sp=D(), es=sp.entries.filter(e=>e.tenderId===tid), ss=sp.securities.filter(s=>s.tenderId===tid);
+  const costs=es.filter(e=>e.type==='expense').reduce((a,e)=>a+e.amount,0);
+  const bills=es.filter(e=>e.bill);
+  const net=bills.reduce((a,e)=>a+e.amount,0), gross=bills.reduce((a,e)=>a+e.bill.gross,0);
+  const vat=bills.reduce((a,e)=>a+e.bill.vat,0), ait=bills.reduce((a,e)=>a+e.bill.ait,0);
+  const otherInc=es.filter(e=>e.type==='income'&&!e.bill).reduce((a,e)=>a+e.amount,0);
+  const retBack=ss.filter(s=>s.kind==='retention'&&s.status==='returned').reduce((a,s)=>a+s.amount,0);
+  const retHeld=ss.filter(s=>s.kind==='retention'&&s.status==='locked').reduce((a,s)=>a+s.amount,0);
+  const forfeit=ss.filter(s=>s.status==='forfeited').reduce((a,s)=>a+s.amount,0);
+  const locked=ss.filter(s=>s.status==='locked').reduce((a,s)=>a+s.amount,0);
+  return {es,ss,costs,net,gross,vat,ait,retBack,retHeld,forfeit,locked,profit:net+otherInc+retBack-costs-forfeit};
+}
+function vTenders(){
+  setTop('Tenders','',swChip()+`<button class="icon-btn" onclick="openTender()" aria-label="New tender">➕</button>`);
+  const T=D().tenders;
+  const cnt = k => T.filter(t=> k==='all' || (k==='active'?(t.status==='won'||t.status==='running'):t.status===k)).length;
+  $('#view').innerHTML = `
+  <div class="grid2">
+    <div class="card stat"><small>Bids submitted (waiting)</small><b>${cnt('submitted')}</b></div>
+    <div class="card stat g"><small>Works won / running</small><b class="pos">${cnt('active')}</b></div>
+  </div>
+  <button class="btn ghost block" style="margin-bottom:12px" onclick="go('securities',{sf:'locked'})">🔐 Securities & retention: ${tk(lockedTotal())} locked</button>
+  <input class="search" placeholder="🔍 Search work name, tender ID, agency" value="${esc(state.tq)}" oninput="state.tq=this.value;tendersList()">
+  <div class="chips" style="margin-bottom:10px">${[['all','All'],['submitted','Submitted'],['active','Won/Running'],['completed','Completed'],['lost','Not won']].map(([k,l])=>`<button class="chip ${state.tf===k?'on':''}" onclick="state.tf='${k}';vTenders()">${l} (${cnt(k)})</button>`).join('')}</div>
+  <div id="tlist"></div>`;
+  tendersList();
+}
+function tendersList(){
+  const q=state.tq.trim().toLowerCase();
+  const list=D().tenders.filter(t=> state.tf==='all' || (state.tf==='active'?(t.status==='won'||t.status==='running'):t.status===state.tf))
+    .filter(t=>!q || [t.name,t.tenderId,t.agency,t.location].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>(b.submitDate||'').localeCompare(a.submitDate||''));
+  $('#tlist').innerHTML = list.length ? `<div class="list">${list.map(t=>`<button class="row" onclick="go('tender',{tid:'${t.id}'})">
+    <div class="av">${STATUS[t.status][0]}</div>
+    <div class="mid"><div class="t">${esc(t.name)}</div><div class="s">${esc([t.agency, t.tenderId?`ID ${t.tenderId}`:'', fmtDate(t.submitDate)].filter(Boolean).join(' · '))}</div></div>
+    <div class="amt">${t.value?tk(t.value):''}<small><span class="badge ${t.status}">${STATUS[t.status][1]}</span></small></div></button>`).join('')}</div>`
+    : `<div class="card empty"><i>📑</i>${D().tenders.length?'No tenders match.':'No tenders yet.'}<br><br><button class="btn" onclick="openTender()">+ Add a tender</button></div>`;
+}
+function vTender(){
+  const t=tender(state.tid); if(!t) return go('tenders');
+  setTop(esc(t.name), backBtn('tenders'), `<button class="icon-btn" onclick="openTender('${t.id}')" aria-label="Edit">✏️</button>`);
+  const s=tenderStats(t.id);
+  const recs=[...s.es].sort(byDesc);
+  $('#view').innerHTML = `
+  <div class="card">
+    <div class="chips" style="flex-wrap:wrap;margin-bottom:10px">${Object.entries(STATUS).map(([k,[i,l]])=>`<button class="chip ${t.status===k?'on':''}" onclick="setTenderStatus('${t.id}','${k}')">${i} ${l}</button>`).join('')}</div>
+    <div class="kv"><span>Agency</span><b>${esc(t.agency||'—')}</b></div>
+    <div class="kv"><span>Tender ID</span><b>${esc(t.tenderId||'—')}</b></div>
+    <div class="kv"><span>Bid submitted</span><b>${fmtDate(t.submitDate)||'—'}</b></div>
+    <div class="kv"><span>Bid / contract value</span><b>${t.value?tk(t.value):'—'}</b></div>
+    ${t.location?`<div class="kv"><span>Location</span><b>${esc(t.location)}</b></div>`:''}
+    ${t.note?`<div class="kv"><span>Note</span><span>${esc(t.note)}</span></div>`:''}
+  </div>
+  <div class="btns3">
+    <button class="btn give" onclick="openEntry({type:'expense',tenderId:'${t.id}'})">+ Expense</button>
+    <button class="btn take" onclick="openBill({tenderId:'${t.id}'})">+ Bill</button>
+    <button class="btn ghost" onclick="openSecurity({tenderId:'${t.id}'})">+ Security</button>
+  </div>
+  <div class="card">
+    <div class="kv"><span>Costs on this work</span><b class="neg">${tk(s.costs)}</b></div>
+    <div class="kv"><span>Bills received (in hand)</span><b class="pos">${tk(s.net)}</b></div>
+    ${s.gross?`<div class="kv"><span>&nbsp;&nbsp;Gross bills</span><span>${tk(s.gross)}</span></div>
+    <div class="kv"><span>&nbsp;&nbsp;VAT deducted</span><span>${tk(s.vat)}</span></div>
+    <div class="kv"><span>&nbsp;&nbsp;AIT deducted</span><span>${tk(s.ait)}</span></div>`:''}
+    <div class="kv"><span>Retention held back</span><b>${tk(s.retHeld)}</b></div>
+    <div class="kv"><span>All securities locked</span><b>${tk(s.locked)}</b></div>
+    ${s.forfeit?`<div class="kv"><span>Forfeited</span><b class="neg">${tk(s.forfeit)}</b></div>`:''}
+    <div class="kv"><span><b>Profit so far</b></span><b class="${s.profit>=0?'pos':'neg'}" style="font-size:17px">${signed(s.profit)}</b></div>
+    ${s.retHeld?`<div class="muted" style="font-size:12px;margin-top:6px">Retention money comes into the profit when you mark it returned.</div>`:''}
+  </div>
+  ${s.ss.length?`<div class="sec-h"><h2>Securities (${s.ss.length})</h2></div><div class="list">${s.ss.map(secRow).join('')}</div>`:''}
+  <div class="sec-h"><h2>Records (${recs.length})</h2></div>
+  ${recs.length?`<div class="list">${recs.map(e=>entryRow(e)).join('')}</div>`:`<div class="card empty"><i>📄</i>No costs or bills yet.</div>`}`;
+}
+function setTenderStatus(id,st){ tender(id).status=st; save(); vTender(); }
+function openTender(id){
+  const t = id ? tender(id) : {name:'',agency:'LGED',tenderId:'',submitDate:today(),value:'',status:'submitted',location:'',note:''};
+  openSheet(`<h3>${id?'Edit tender':'New tender'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Work / package name *</label><input id="t-name" value="${esc(t.name)}" placeholder="e.g. Road repair, Ward 5"></div>
+  <div class="f2"><div class="f"><label>Agency</label><input id="t-agency" list="agencies" value="${esc(t.agency)}"></div>
+  <div class="f"><label>Tender ID</label><input id="t-tid" value="${esc(t.tenderId)}" inputmode="numeric"></div></div>
+  <div class="f2"><div class="f"><label>Bid submitted on</label><input id="t-date" type="date" value="${esc(t.submitDate)}"></div>
+  <div class="f"><label>Bid / contract value</label><input id="t-value" type="number" inputmode="decimal" step="any" value="${esc(t.value)}" placeholder="৳"></div></div>
+  <div class="f"><label>Status</label><select id="t-status">${Object.entries(STATUS).map(([k,[i,l]])=>`<option value="${k}" ${t.status===k?'selected':''}>${i} ${l}</option>`).join('')}</select></div>
+  <div class="f"><label>Location</label><input id="t-loc" value="${esc(t.location)}" placeholder="Upazila / district"></div>
+  <div class="f"><label>Note</label><input id="t-note" value="${esc(t.note)}"></div>
+  <button class="btn block" onclick="saveTender('${id||''}')">✓ Save</button>
+  ${id?`<button class="btn danger block" style="margin-top:10px" onclick="delTender('${id}')">🗑️ Delete tender</button>`:''}`);
+}
+function saveTender(id){
+  const name=$('#t-name').value.trim(); if(!name) return toast('Enter the work name');
+  const data={name, agency:$('#t-agency').value.trim(), tenderId:$('#t-tid').value.trim(), submitDate:$('#t-date').value, value:num($('#t-value').value)||'', status:$('#t-status').value, location:$('#t-loc').value.trim(), note:$('#t-note').value.trim()};
+  if(id) Object.assign(tender(id),data); else { const t={id:uid(),...data}; D().tenders.push(t); state.tid=t.id; state.tab='tender'; }
+  save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delTender(id){
+  if(!confirm('Delete this tender? Its costs, bills and securities stay in your records but will no longer be linked to it.')) return;
+  const sp=D(); sp.tenders=sp.tenders.filter(t=>t.id!==id);
+  sp.entries.forEach(e=>{ if(e.tenderId===id) e.tenderId=''; }); sp.securities.forEach(s=>{ if(s.tenderId===id) s.tenderId=''; });
+  save(); closeSheet(); go('tenders');
+}
+function tenderOpts(sel, none='— Not for a specific tender —'){
+  return `<option value="">${none}</option>` + [...D().tenders].sort((a,b)=>(b.submitDate||'').localeCompare(a.submitDate||'')).map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(tenderLabel(t))}</option>`).join('');
+}
+
+/* ---- Securities ---- */
+function vSecurities(){
+  setTop('Securities', backBtn('tenders'), `<button class="icon-btn" onclick="openSecurity()" aria-label="Add security">➕</button>`);
+  const all=D().securities, list=all.filter(s=>state.sf==='all'||s.status===state.sf).sort(byDesc);
+  $('#view').innerHTML = `
+  <div class="card pbig"><div class="muted">Money locked (to get back)</div><div class="big">${tk(lockedTotal())}</div>
+    <div class="muted" style="font-size:13px">Tender security, performance security and retention. This is not an expense, it's your money waiting to come back.</div></div>
+  <div class="chips" style="margin-bottom:10px">${[['locked','Locked'],['returned','Returned'],['forfeited','Forfeited'],['all','All']].map(([k,l])=>`<button class="chip ${state.sf===k?'on':''}" onclick="state.sf='${k}';vSecurities()">${l} (${all.filter(s=>k==='all'||s.status===k).length})</button>`).join('')}</div>
+  ${list.length?`<div class="list">${list.map(secRow).join('')}</div>`:`<div class="card empty"><i>🔐</i>Nothing here.</div>`}`;
+}
+let SS=null;
+function openSecurity(o={}){
+  SS = o.id ? {...D().securities.find(s=>s.id===o.id)} : {kind:'tender', tenderId:o.tenderId||'', amount:'', date:today(), accountId:D().accounts.find(a=>/bank/i.test(a.name))?.id||D().accounts[0]?.id, status:'locked', retDate:'', retAccountId:'', note:'', expectedBack:''};
+  renderSecurity();
+}
+function syncSec(){ ['kind','tenderId','amount','date','accountId','status','retDate','retAccountId','note','expectedBack'].forEach(k=>{ const el=$('#q-'+k); if(el) SS[k]=el.value; }); }
+function renderSecurity(){
+  const accOptsQ = (sel, blank) => (blank?`<option value="">${blank}</option>`:'') + D().accounts.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${a.icon} ${esc(a.name)}</option>`).join('');
+  openSheet(`<h3>${SS.id?'Edit security':'New security / deposit'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Type</label><select id="q-kind" onchange="syncSec();renderSecurity()">${Object.entries(SEC_KIND).map(([k,[i,l]])=>`<option value="${k}" ${SS.kind===k?'selected':''}>${i} ${l}</option>`).join('')}</select></div>
+  <div class="f"><label>Tender</label><select id="q-tenderId">${tenderOpts(SS.tenderId,'— Choose tender —')}</select></div>
+  <input id="q-amount" class="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="৳ Amount" value="${esc(SS.amount)}">
+  <div class="f2"><div class="f"><label>Date given</label><input id="q-date" type="date" value="${esc(SS.date)}"></div>
+  <div class="f"><label>Paid from</label><select id="q-accountId">${accOptsQ(SS.accountId, SS.kind==='retention'?'Kept back from a bill':'')}</select></div></div>
+  <div class="f"><label>Status</label><select id="q-status" onchange="syncSec();renderSecurity()">
+    <option value="locked" ${SS.status==='locked'?'selected':''}>🔒 Still locked</option>
+    <option value="returned" ${SS.status==='returned'?'selected':''}>✅ Got it back</option>
+    <option value="forfeited" ${SS.status==='forfeited'?'selected':''}>🚫 Forfeited (lost)</option></select></div>
+  ${SS.status==='locked'?`<div class="f"><label>Expected back by (you'll get a reminder)</label><input id="q-expectedBack" type="date" value="${esc(SS.expectedBack||'')}"></div>`:''}
+  ${SS.status!=='locked'?`<div class="f2"><div class="f"><label>${SS.status==='returned'?'Returned on':'Forfeited on'}</label><input id="q-retDate" type="date" value="${esc(SS.retDate||today())}"></div>
+    ${SS.status==='returned'?`<div class="f"><label>Money went into</label><select id="q-retAccountId">${accOptsQ(SS.retAccountId||SS.accountId||D().accounts[0]?.id)}</select></div>`:''}</div>`:''}
+  <div class="f"><label>Note</label><input id="q-note" value="${esc(SS.note)}" placeholder="e.g. pay order no., bank guarantee no."></div>
+  <div class="note">A security is not an expense. While locked, it's shown as money to get back. If it's forfeited, it's counted as a loss.</div>
+  <button class="btn block" onclick="saveSecurity()">✓ Save</button>
+  ${SS.id?`<button class="btn danger block" style="margin-top:10px" onclick="delSecurity()">🗑️ Delete</button>`:''}`);
+}
+function saveSecurity(){
+  syncSec();
+  const amount=num(SS.amount); if(!(amount>0)) return toast('Enter an amount');
+  if(SS.status!=='locked' && !SS.retDate) SS.retDate=today();
+  if(SS.status==='returned' && !SS.retAccountId) SS.retAccountId=D().accounts[0]?.id;
+  const s={...SS, amount, id:SS.id||uid(), ts:SS.ts||Date.now()};
+  if(s.status!=='returned') s.retAccountId='';
+  if(s.status==='locked') s.retDate='';
+  const arr=D().securities, i=arr.findIndex(x=>x.id===s.id);
+  if(i>=0) arr[i]=s; else arr.push(s);
+  save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delSecurity(){ if(!confirm('Delete this security record?')) return; D().securities=D().securities.filter(s=>s.id!==SS.id); save(); closeSheet(); render(); }
+
+/* ---- Work bill ---- */
+let SB=null;
+function openBill(o={}){
+  if(o.id){ const e=D().entries.find(x=>x.id===o.id); SB={...e, ...e.bill}; }
+  else SB={tenderId:o.tenderId||'', sub:'Running bill', date:today(), gross:'', vat:'', ait:'', ret:'', other:'', accountId:D().accounts.find(a=>/bank/i.test(a.name))?.id||D().accounts[0]?.id, note:''};
+  const ret=D().securities.find(s=>s.billId===SB.id);
+  openSheet(`<h3>${SB.id?'Edit work bill':'New work bill'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Tender / work *</label><select id="b-tender">${tenderOpts(SB.tenderId,'— Choose tender —')}</select></div>
+  <div class="f2"><div class="f"><label>Bill type</label><select id="b-sub">${['Running bill','Final bill','Advance'].map(x=>`<option ${SB.sub===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="f"><label>Date received</label><input id="b-date" type="date" value="${esc(SB.date)}"></div></div>
+  <div class="f"><label>Gross bill amount *</label><input id="b-gross" type="number" inputmode="decimal" step="any" value="${esc(SB.gross)}" oninput="billNet()" placeholder="৳ Total bill before deductions"></div>
+  <div class="f2"><div class="f"><label>VAT deducted</label><input id="b-vat" type="number" inputmode="decimal" step="any" value="${esc(SB.vat)}" oninput="billNet()" placeholder="৳"></div>
+  <div class="f"><label>AIT (income tax) deducted</label><input id="b-ait" type="number" inputmode="decimal" step="any" value="${esc(SB.ait)}" oninput="billNet()" placeholder="৳"></div></div>
+  <div class="f2"><div class="f"><label>Retention held back</label><input id="b-ret" type="number" inputmode="decimal" step="any" value="${esc(SB.ret)}" oninput="billNet()" placeholder="৳" ${ret&&ret.status!=='locked'?'disabled':''}></div>
+  <div class="f"><label>Other deductions</label><input id="b-other" type="number" inputmode="decimal" step="any" value="${esc(SB.other)}" oninput="billNet()" placeholder="৳"></div></div>
+  <div class="netbox" id="b-net"></div>
+  <div class="f"><label>Money went into</label><select id="b-acc">${D().accounts.map(a=>`<option value="${a.id}" ${a.id===SB.accountId?'selected':''}>${a.icon} ${esc(a.name)}</option>`).join('')}</select></div>
+  <div class="f"><label>Note</label><input id="b-note" value="${esc(SB.note)}" placeholder="e.g. 2nd running bill, cheque no."></div>
+  <div class="note">Retention held back is saved under Securities as money to get back. Keep your VAT and AIT certificates: AIT deducted can usually be adjusted against your income tax.</div>
+  <button class="btn block" onclick="saveBill()">✓ Save bill</button>
+  ${SB.id?`<button class="btn danger block" style="margin-top:10px" onclick="delBill()">🗑️ Delete this bill</button>`:''}`);
+  billNet();
+}
+function billNet(){
+  const g=num($('#b-gross').value), d=num($('#b-vat').value)+num($('#b-ait').value)+num($('#b-ret').value)+num($('#b-other').value);
+  $('#b-net').innerHTML = `Money received in hand: <span class="${g-d<0?'neg':'pos'}">${signed(g-d)}</span>`;
+}
+function saveBill(){
+  const tenderId=$('#b-tender').value; if(!tenderId) return toast('Choose the tender');
+  const gross=num($('#b-gross').value), vat=num($('#b-vat').value), ait=num($('#b-ait').value), ret=num($('#b-ret').value), other=num($('#b-other').value);
+  if(!(gross>0)) return toast('Enter the gross bill amount');
+  const net=gross-vat-ait-ret-other; if(net<0) return toast('Deductions are more than the bill');
+  const date=$('#b-date').value||today();
+  const e={id:SB.id||uid(), ts:SB.ts||Date.now(), type:'income', cat:'bill', sub:$('#b-sub').value, amount:net, date, accountId:$('#b-acc').value, note:$('#b-note').value.trim(), tenderId, bill:{gross,vat,ait,ret,other}};
+  const sp=D(), i=sp.entries.findIndex(x=>x.id===e.id); if(i>=0) sp.entries[i]=e; else sp.entries.push(e);
+  const s=sp.securities.find(x=>x.billId===e.id);
+  if(ret>0){ if(s){ if(s.status==='locked') Object.assign(s,{amount:ret,date,tenderId}); }
+    else sp.securities.push({id:uid(), ts:Date.now(), billId:e.id, kind:'retention', tenderId, amount:ret, date, accountId:'', status:'locked', retDate:'', retAccountId:'', note:`From ${e.sub.toLowerCase()}`}); }
+  else if(s && s.status==='locked') sp.securities=sp.securities.filter(x=>x!==s);
+  save(); closeSheet(); toast('Bill saved ✓'); render();
+}
+function delBill(){
+  if(!confirm('Delete this bill? Its retention record (if still locked) is deleted too.')) return;
+  const sp=D(); sp.entries=sp.entries.filter(x=>x.id!==SB.id); sp.securities=sp.securities.filter(s=>!(s.billId===SB.id&&s.status==='locked'));
+  save(); closeSheet(); toast('Deleted'); render();
+}
+
+/* ================= History ================= */
+function monthNav(fnName){
+  const yearly = state.rmode==='year' && state.tab==='report';
+  const label = yearly ? state.month.slice(0,4) : fmtMonth(state.month);
+  const step = yearly ? 12 : 1;
+  return `<div class="mnav"><button onclick="state.month=shiftMonth(state.month,-${step});${fnName}()" aria-label="Previous">‹</button><b>${label}</b><button onclick="state.month=shiftMonth(state.month,${step});${fnName}()" aria-label="Next">›</button></div>`;
+}
+function vEntries(){
+  setTop('History','',swChip());
+  const s = sumPeriod(state.month);
+  $('#view').innerHTML = `${monthNav('vEntries')}
+  <div class="grid2"><div class="card stat"><small>Income</small><b class="pos">${tk(s.inc)}</b></div><div class="card stat"><small>Expenses</small><b class="neg">${tk(s.exp)}</b></div></div>
+  <div class="chips" style="margin-bottom:10px">${[['all','All'],['expense','Expenses'],['income','Income'],['person','Dues'],['transfer','Transfers']].map(([k,l])=>`<button class="chip ${state.etype===k?'on':''}" onclick="state.etype='${k}';vEntries()">${l}</button>`).join('')}</div>
+  <input class="search" placeholder="🔍 Search notes, names, categories, tenders" value="${esc(state.eq)}" oninput="state.eq=this.value;entriesList()">
+  <div id="elist"></div>`;
+  entriesList();
+}
+function entriesList(){
+  const q = state.eq.trim().toLowerCase();
+  const list = [...D().entries, ...incoming()].filter(e=>e.date.startsWith(state.month))
+    .filter(e=> state.etype==='all' || (state.etype==='person' ? (e.type==='give'||e.type==='take') : e.type===state.etype))
+    .filter(e=> !q || (entryInfo(e).title+' '+(e.note||'')+' '+(tender(e.tenderId)?.name||'')).toLowerCase().includes(q))
+    .sort(byDesc);
+  if(!list.length){ $('#elist').innerHTML = `<div class="card empty"><i>📒</i>No transactions this month.</div>`; return; }
+  const days = {}; list.forEach(e=>(days[e.date]=days[e.date]||[]).push(e));
+  $('#elist').innerHTML = Object.entries(days).map(([d,es])=>{
+    const exp = es.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+    return `<div class="day-h"><span>${fmtDate(d)}</span>${exp?`<span>Spent ${tk(exp)}</span>`:''}</div><div class="list">${es.map(e=>entryRow(e,false)).join('')}</div>`;
+  }).join('');
+}
+
+/* ================= Reports ================= */
+function catBreakdown(type, prefix){
+  const m = {};
+  for(const e of D().entries) if(e.type===type && e.date.startsWith(prefix)){
+    const k=e.cat; m[k]=m[k]||{total:0,subs:{}}; m[k].total+=e.amount;
+    const sk=e.sub||'Other'; m[k].subs[sk]=(m[k].subs[sk]||0)+e.amount;
+  }
+  if(type==='expense') for(const s of D().securities) if(s.status==='forfeited' && (s.retDate||s.date).startsWith(prefix)){
+    const k='__forfeit'; m[k]=m[k]||{total:0,subs:{}}; m[k].total+=s.amount; const sk=(SEC_KIND[s.kind]||SEC_KIND.other)[1]; m[k].subs[sk]=(m[k].subs[sk]||0)+s.amount;
+  }
+  return Object.entries(m).sort((a,b)=>b[1].total-a[1].total);
+}
+function breakdownHTML(type,prefix,total){
+  const rows = catBreakdown(type,prefix);
+  if(!rows.length) return `<div class="card empty" style="padding:18px">${type==='expense'?'No expenses':'No income'}</div>`;
+  return `<div class="list">${rows.map(([id,v])=>{ const c=cat(id), pct=total?v.total/total*100:0, key=D().id+type+id, open=state.open[key];
+    return `<button class="row" onclick="state.open['${key}']=!state.open['${key}'];vReport()"><div class="av">${c.icon}</div>
+      <div class="mid"><div class="t">${esc(c.name)}</div><div class="bar"><div style="width:${pct.toFixed(1)}%;${type==='income'?'background:var(--green)':''}"></div></div></div>
+      <div class="amt">${tk(v.total)}<small>${pct.toFixed(0)}%</small></div></button>
+      ${open?`<div class="subs">${Object.entries(v.subs).sort((a,b)=>b[1]-a[1]).map(([s,a])=>`<div><span>${esc(s)}</span><span>${tk(a)}</span></div>`).join('')}</div>`:''}`;
+  }).join('')}</div>`;
+}
+function vReport(){
+  setTop('Reports','',swChip());
+  const sp=D(), biz=isBiz();
+  const prefix = state.rmode==='year' ? state.month.slice(0,4) : state.month;
+  const s = sumPeriod(prefix), left = s.inc-s.exp;
+  const months = [...Array(6)].map((_,i)=>shiftMonth(state.month,i-5));
+  const data = months.map(k=>({k,...sumPeriod(k)}));
+  const max = Math.max(1,...data.map(d=>Math.max(d.inc,d.exp)));
+  const t = totals();
+  let egpCard='';
+  if(isEgp()){
+    const bills=sp.entries.filter(e=>e.bill&&e.date.startsWith(prefix));
+    const tcost=sp.entries.filter(e=>e.type==='expense'&&e.cat==='tendering'&&e.date.startsWith(prefix)).reduce((a,e)=>a+e.amount,0);
+    const bids=sp.tenders.filter(x=>(x.submitDate||'').startsWith(prefix));
+    const won=bids.filter(x=>['won','running','completed'].includes(x.status)).length;
+    egpCard = `<div class="card"><b style="font-size:14px">Tendering</b>
+      <div class="kv"><span>Tender costs</span><b class="neg">${tk(tcost)}</b></div>
+      <div class="kv"><span>Bids submitted</span><b>${bids.length}</b></div>
+      <div class="kv"><span>Of those, won</span><b class="pos">${won}</b></div>
+      <div class="kv"><span>Gross bills</span><b>${tk(bills.reduce((a,e)=>a+e.bill.gross,0))}</b></div>
+      <div class="kv"><span>VAT deducted from bills</span><b>${tk(bills.reduce((a,e)=>a+e.bill.vat,0))}</b></div>
+      <div class="kv"><span>AIT deducted from bills</span><b>${tk(bills.reduce((a,e)=>a+e.bill.ait,0))}</b></div>
+      <div class="kv"><span>Money locked now (securities)</span><b>${tk(lockedTotal())}</b></div></div>`;
+  }
+  const partners = sp.partners||[];
+  $('#view').innerHTML = `
+  <div class="seg">${[['month','Monthly'],['year','Yearly']].map(([k,l])=>`<button class="${state.rmode===k?'on':''}" onclick="state.rmode='${k}';vReport()">${l}</button>`).join('')}</div>
+  ${monthNav('vReport')}
+  <div class="card">
+    <div class="grid2" style="margin:0">
+      <div><small class="muted">Total income</small><div style="font-size:20px;font-weight:700" class="pos">${tk(s.inc)}</div></div>
+      <div><small class="muted">Total expenses</small><div style="font-size:20px;font-weight:700" class="neg">${tk(s.exp)}</div></div>
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><small class="muted">${biz?(left>=0?'Profit (income − expenses)':'Loss'):(left>=0?'Saved (income − expenses)':'Spent more than earned')}</small>
+    <div style="font-size:22px;font-weight:800" class="${left>=0?'pos':'neg'}">${signed(left)}</div></div>
+  </div>
+  ${biz&&partners.length?`<div class="card"><b style="font-size:14px">Profit split between partners</b>${partners.map(p=>`<div class="kv"><span>${esc(p.name)} (${p.share}%)</span><b class="${left>=0?'pos':'neg'}">${signed(left*p.share/100)}</b></div>`).join('')}</div>`:''}
+  ${state.rmode==='month'?budgetCard(prefix):''}
+  ${egpCard}
+  ${state.rmode==='month'?`<div class="card"><b style="font-size:14px">Last 6 months</b>
+    <div class="chart">${data.map(d=>`<div class="col"><div class="bars"><div style="height:${d.inc/max*100}%;background:var(--green)"></div><div style="height:${d.exp/max*100}%;background:var(--red)"></div></div><small>${MS[+d.k.slice(5)-1]}</small></div>`).join('')}</div>
+    <div class="legend"><span style="--c:var(--green)">Income</span><span style="--c:var(--red)">Expenses</span></div></div>`:''}
+  <div class="sec-h"><h2>Where the money went</h2><span class="muted" style="font-size:12px">Tap for details</span></div>
+  ${breakdownHTML('expense',prefix,s.exp)}
+  <div class="sec-h"><h2>Where the money came from</h2></div>
+  ${breakdownHTML('income',prefix,s.inc)}
+  <div class="sec-h"><h2>Current dues</h2></div>
+  <div class="grid2"><div class="card stat g"><small>I will get</small><b class="pos">${tk(t.get)}</b></div><div class="card stat r"><small>I have to pay</small><b class="neg">${tk(t.give)}</b></div></div>
+  <div class="note">ℹ️ Lending, borrowing, securities and transfers between sections are not counted as income or expense. They still change your account balances.</div>`;
+}
+
+/* ================= Settings ================= */
+function vSettings(){
+  const sp=D(), biz=isBiz();
+  setTop('Settings', backBtn('home'), swChip());
+  $('#view').innerHTML = `
+  <div class="sec-h"><h2>This section</h2></div>
+  <div class="list"><button class="row" onclick="openSpace('${sp.id}')"><div class="av">${sp.icon}</div><div class="mid"><div class="t">${esc(sp.name)}</div><div class="s">${KIND[sp.kind]} · tap to rename</div></div></button></div>
+
+  <div class="sec-h"><h2>Money accounts in ${esc(sp.name)}</h2><button class="link" onclick="openAccount()">+ Add</button></div>
+  <div class="list">${sp.accounts.map(a=>`<button class="row" onclick="openAccount('${a.id}')"><div class="av">${a.icon}</div><div class="mid"><div class="t">${esc(a.name)}</div><div class="s">Opening balance ${tk(a.opening||0)}</div></div><div class="amt ${accBal(a.id)<0?'neg':''}">${signed(accBal(a.id))}</div></button>`).join('')}</div>
+  <button class="btn ghost block" style="margin-bottom:12px" onclick="openEntry({type:'transfer'})">🔄 Move money (between accounts or sections)</button>
+
+  ${biz?`<div class="sec-h"><h2>Partners</h2><button class="link" onclick="openPartner()">+ Add</button></div>
+  ${sp.partners.length?`<div class="list">${sp.partners.map(p=>`<button class="row" onclick="openPartner('${p.id}')"><div class="av">${esc(p.name[0]||'?')}</div><div class="mid"><div class="t">${esc(p.name)}</div><div class="s">Share of profit</div></div><div class="amt">${p.share}%</div></button>`).join('')}</div>
+  ${Math.abs(sp.partners.reduce((a,p)=>a+p.share,0)-100)>0.01?`<div class="note warn">Shares add up to ${sp.partners.reduce((a,p)=>a+p.share,0)}%, not 100%. Include your own share too.</div>`:''}`
+  :`<div class="card" style="font-size:13px">If this business has partners, add each partner (and yourself) with their share %. Reports will then split the profit.</div>`}`:''}
+
+  <div class="sec-h"><h2>Categories in ${esc(sp.name)}</h2><button class="link" onclick="openCat()">+ New</button></div>
+  <div class="card" style="font-size:13px">${sp.cats.filter(c=>c.type==='expense').length} expense and ${sp.cats.filter(c=>c.type==='income').length} income categories, each with sub-categories.
+    <div class="chips" style="flex-wrap:wrap;margin-top:10px">${sp.cats.map(c=>`<button class="chip" onclick="openCat('${c.id}')">${c.icon} ${esc(c.name)}</button>`).join('')}</div></div>
+
+  <div class="sec-h"><h2>Repeating monthly entries</h2></div>
+  ${sp.recurring.length?`<div class="list">${sp.recurring.map(r=>{ const c=cat(r.cat); return `<button class="row" onclick="openRecur('${r.id}')"><div class="av">${c.icon}</div>
+    <div class="mid"><div class="t">${esc(c.name)}${r.sub?` › ${esc(r.sub)}`:''}</div><div class="s">Every month on day ${r.day}${r.note?` · ${esc(r.note)}`:''}</div></div>
+    <div class="amt ${r.type==='income'?'pos':'neg'}">${tk(r.amount)}</div></button>`; }).join('')}</div>`
+  :`<div class="card" style="font-size:13px">None yet. When adding an expense or income, tick "Repeat every month" to set one up.</div>`}
+
+  <div class="sec-h"><h2>Monthly budgets</h2><button class="link" onclick="openBudgets()">Edit</button></div>
+  <div class="card" style="font-size:13px">${Object.keys(sp.budgets).length?`${Object.keys(sp.budgets).length} categor${Object.keys(sp.budgets).length===1?'y has':'ies have'} a budget. Reports show how much is used.`:'No budgets yet. Set a monthly limit per category and get a warning when you get close.'}</div>
+
+  <div class="sec-h"><h2>App lock</h2></div>
+  <div class="list"><button class="row" onclick="openPinSetup()"><div class="av">🔒</div><div class="mid"><div class="t">PIN lock: ${db.pinHash?'On':'Off'}</div><div class="s">${db.pinHash?'Tap to change or remove the PIN':'Ask for a 4-digit PIN when the app opens'}</div></div></button></div>
+
+  <div class="sec-h"><h2>Backup (all sections, very important)</h2></div>
+  <div class="note">All your records are stored only in this phone's browser. If the browser data is cleared or the phone is lost, the records are gone too. Download a backup file once a week and keep it in Google Drive or somewhere safe.${db.lastBackup?`<br>Last backup: ${fmtDate(new Date(db.lastBackup).toISOString().slice(0,10))}`:''}</div>
+  <div class="list">
+    <button class="row" onclick="exportJSON()"><div class="av">💾</div><div class="mid"><div class="t">Download backup</div><div class="s">Every section in one file</div></div></button>
+    <button class="row" onclick="$('#importFile').click()"><div class="av">📂</div><div class="mid"><div class="t">Restore from backup</div><div class="s">Choose an earlier backup file</div></div></button>
+    <button class="row" onclick="exportCSV()"><div class="av">📊</div><div class="mid"><div class="t">Download Excel file (CSV)</div><div class="s">All transactions from every section</div></div></button>
+  </div>
+  <div class="sec-h"><h2>How to use</h2></div>
+  <div class="card" style="font-size:13.5px">
+    <b>Sections:</b> Personal and each business are kept apart. Tap the section name at the top to switch.<br><br>
+    <b>⬆️ I gave:</b> you lent money, or someone took back money they had left with you.<br>
+    <b>⬇️ I received:</b> someone gave, lent, left or paid back money to you.<br><br>
+    <b>Putting your own money into a business</b> (or taking it out): use <b>Transfer</b> and pick an account in the other section. It is not counted as income or expense.<br><br>
+    <b>e-GP:</b> add each tender you bid on. Link tender costs and work costs to it, record bills with their VAT/AIT/retention deductions, and track securities until you get them back.
+  </div>
+  <button class="btn danger block" style="margin:6px 0 20px" onclick="resetAll()">🗑️ Delete all records (every section)</button>`;
+}
+function openPartner(id){
+  const p = id ? D().partners.find(x=>x.id===id) : {name:'',share:''};
+  openSheet(`<h3>${id?'Edit partner':'New partner'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Name *</label><input id="pt-name" value="${esc(p.name)}" placeholder="e.g. Me, or partner's name"></div>
+  <div class="f"><label>Share of profit (%)</label><input id="pt-share" type="number" inputmode="decimal" step="any" value="${esc(p.share)}" placeholder="e.g. 50"></div>
+  <button class="btn block" onclick="savePartner('${id||''}')">✓ Save</button>
+  ${id?`<button class="btn danger block" style="margin-top:10px" onclick="delPartner('${id}')">🗑️ Remove partner</button>`:''}`);
+}
+function savePartner(id){
+  const name=$('#pt-name').value.trim(), share=num($('#pt-share').value);
+  if(!name) return toast('Enter a name'); if(!(share>0&&share<=100)) return toast('Share must be between 1 and 100');
+  if(id) Object.assign(D().partners.find(x=>x.id===id),{name,share}); else D().partners.push({id:uid(),name,share});
+  save(); closeSheet(); render();
+}
+function delPartner(id){ if(!confirm('Remove this partner?')) return; D().partners=D().partners.filter(p=>p.id!==id); save(); closeSheet(); render(); }
+
+/* ================= Sheet (forms) ================= */
+function openSheet(html){ $('#sheet').innerHTML = `<div class="grab"></div><div class="wrap">${html}</div>`; $('#sheet').classList.add('show'); $('#back').classList.add('show'); }
+function closeSheet(){ $('#sheet').classList.remove('show'); $('#back').classList.remove('show'); }
+
+/* ---- Entry form ---- */
+let S = null;
+function openEntry(o={}){
+  if(o.recurId){
+    const r=D().recurring.find(x=>x.id===o.recurId); if(!r) return;
+    S={type:r.type, amount:r.amount, date:recurDate(r), accountId:D().accounts.some(a=>a.id===r.accountId)?r.accountId:D().accounts[0]?.id, toSpace:D().id, toAccountId:'', personId:'', cat:r.cat, sub:r.sub||'', note:r.note||'', tenderId:r.tenderId||'', _recurId:r.id, _recurMonth:recurNext(r)};
+    return renderEntry();
+  }
+  if(o.id){ const e=D().entries.find(x=>x.id===o.id); if(!e) return; if(e.bill) return openBill({id:e.id}); S={...e, toSpace:e.toSpace||D().id}; }
+  else {
+    const type = o.type||'expense';
+    S = {type, amount:'', date:today(), accountId:D().accounts[0]?.id, toSpace:D().id, toAccountId:D().accounts[1]?.id||D().accounts[0]?.id, personId:o.personId||'', cat:'', sub:'', note:'', tenderId:o.tenderId||(state.tab==='tender'?state.tid:'')};
+    if(!S.personId && (type==='give'||type==='take') && state.tab==='person') S.personId=state.pid;
+  }
+  renderEntry(); setTimeout(()=>{ const a=$('#f-amt'); if(a && !o.id) a.focus(); },250);
+}
+function syncEntry(){
+  const v = id => { const el=$('#'+id); return el ? el.value : undefined; };
+  if(v('f-amt')!==undefined) S.amount = v('f-amt');
+  ['date','note'].forEach(k=>{ if(v('f-'+k)!==undefined) S[k]=v('f-'+k); });
+  if(v('f-acc')!==undefined) S.accountId=v('f-acc');
+  if(v('f-to')!==undefined){ const [sid,aid]=v('f-to').split('|'); S.toSpace=sid; S.toAccountId=aid; }
+  if(v('f-person')!==undefined) S.personId=v('f-person');
+  if(v('f-newname')!==undefined) S._newName=v('f-newname');
+  if(v('f-tender')!==undefined) S.tenderId=v('f-tender');
+  const rp=$('#f-repeat'); if(rp) S._repeat=rp.checked;
+}
+function setType(t){ syncEntry(); S.type=t; if(t!=='income'&&t!=='expense'){S.cat='';S.sub='';} else if(cat(S.cat).type!==t){S.cat='';S.sub='';} renderEntry(); }
+function setCat(id){ syncEntry(); if(id==='bill' && isEgp()) return openBill({tenderId:S.tenderId}); S.cat = S.cat===id ? '' : id; S.sub=''; renderEntry(); }
+function setSub(i){ syncEntry(); const s = cat(S.cat).subs[i]; S.sub = S.sub===s ? '' : s; renderEntry(); }
+function accOpts(sel){ return D().accounts.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${a.icon} ${esc(a.name)}</option>`).join(''); }
+function toOpts(){
+  const cur=D(); const grp = sp => `<optgroup label="${sp.id===cur.id?'This section: ':''}${esc(sp.icon+' '+sp.name)}">${sp.accounts.map(a=>`<option value="${sp.id}|${a.id}" ${sp.id===S.toSpace&&a.id===S.toAccountId?'selected':''}>${a.icon} ${esc(a.name)}${sp.id===cur.id?'':` (${esc(sp.name)})`}</option>`).join('')}</optgroup>`;
+  return grp(cur) + db.spaces.filter(s=>s.id!==cur.id).map(grp).join('');
+}
+function renderEntry(){
+  const isP = S.type==='give'||S.type==='take', mode = isP?'person':S.type;
+  const c = S.cat ? cat(S.cat) : null;
+  const ppl = [...D().people].sort((a,b)=>a.name.localeCompare(b.name));
+  openSheet(`
+  <h3>${S.id?'Edit entry':'New entry'} <span class="badge">${D().icon} ${esc(D().name)}</span><button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="seg">
+    <button class="${mode==='expense'?'on':''}" onclick="setType('expense')">Expense</button>
+    <button class="${mode==='income'?'on':''}" onclick="setType('income')">Income</button>
+    <button class="${mode==='person'?'on':''}" onclick="setType('${isP?S.type:'give'}')">Dues</button>
+    <button class="${mode==='transfer'?'on':''}" onclick="setType('transfer')">Transfer</button>
+  </div>
+  ${isP?`<div class="dir">
+    <button class="give ${S.type==='give'?'on':''}" onclick="setType('give')"><b class="neg">⬆️ I gave</b><small>Lent money, or they took back money they left with me</small></button>
+    <button class="take ${S.type==='take'?'on':''}" onclick="setType('take')"><b class="pos">⬇️ I received</b><small>Borrowed, they left money with me, or they paid me back</small></button>
+  </div>`:''}
+  <input id="f-amt" class="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="৳ Amount" value="${esc(S.amount)}" oninput="updPreview()">
+  ${isP?`<div class="f"><label>With whom?</label>
+    <select id="f-person" onchange="syncEntry();renderEntry()">
+      <option value="">— Choose a person —</option>
+      ${ppl.map(p=>`<option value="${p.id}" ${p.id===S.personId?'selected':''}>${esc(p.name)} (${balText(personBal(p.id))})</option>`).join('')}
+      <option value="__new" ${S.personId==='__new'?'selected':''}>➕ Add a new person</option>
+    </select></div>
+    ${S.personId==='__new'?`<div class="f"><label>New person's name</label><input id="f-newname" placeholder="e.g. Karim Bhai" value="${esc(S._newName||'')}"></div>`:''}
+    <div class="preview" id="preview"></div>`:''}
+  ${(mode==='expense'||mode==='income')?`<div class="f"><label>Category</label></div>
+    <div class="cats">${D().cats.filter(x=>x.type===mode).map(x=>`<button class="${S.cat===x.id?'on':''}" onclick="setCat('${x.id}')"><i>${x.icon}</i>${esc(x.name)}</button>`).join('')}</div>
+    ${c&&c.subs.length?`<div class="chips" style="flex-wrap:wrap;margin-bottom:12px">${c.subs.map((s,i)=>`<button class="chip ${S.sub===s?'on':''}" onclick="setSub(${i})">${esc(s)}</button>`).join('')}</div>`:''}`:''}
+  ${isEgp()&&mode!=='transfer'?`<div class="f"><label>For which tender / work?</label><select id="f-tender">${tenderOpts(S.tenderId)}</select></div>`:''}
+  ${mode==='transfer'?`<div class="f"><label>From (${esc(D().name)})</label><select id="f-acc">${accOpts(S.accountId)}</select></div>
+    <div class="f"><label>To</label><select id="f-to">${toOpts()}</select></div>
+    ${db.spaces.length>1?`<div class="note">To put your own money into a business, or take money out of it, choose an account in the other section. It won't count as income or expense.</div>`:''}`
+   :`<div class="f"><label>${mode==='income'||S.type==='take'?'Money went into':'Paid from'}</label><select id="f-acc">${accOpts(S.accountId)}</select></div>`}
+  <div class="f"><label>Date</label><input id="f-date" type="date" value="${esc(S.date)}"></div>
+  ${(mode==='expense'||mode==='income')&&!S.id&&!S._recurId?`<label class="check"><input type="checkbox" id="f-repeat" ${S._repeat?'checked':''}> Repeat every month (rent, salary, bills…)</label>`:''}
+  ${S._recurId?`<div class="note">Monthly entry for ${fmtMonth(S._recurMonth)}. Change the amount if it's different this time.</div>`:''}
+  <div class="f"><label>Note (optional)</label><input id="f-note" placeholder="e.g. for the shop, 2nd installment…" value="${esc(S.note)}"></div>
+  <button class="btn block" onclick="saveEntry()">✓ Save</button>
+  ${S.id?`<button class="btn danger block" style="margin-top:10px" onclick="delEntry()">🗑️ Delete this entry</button>`:''}`);
+  updPreview();
+}
+function updPreview(){
+  const el = $('#preview'); if(!el) return;
+  const pid = $('#f-person')?.value, amt = parseFloat($('#f-amt')?.value)||0;
+  if(!pid || pid==='__new'){ el.innerHTML = pid==='__new'&&amt?`After this entry: <span class="${S.type==='give'?'pos':'neg'}">${S.type==='give'?'To get':'To pay'} ${tk(amt)}</span>`:''; return; }
+  const before = personBal(pid, S.id), after = before + (S.type==='give'?amt:-amt);
+  el.innerHTML = `Now: <span class="${balCls(before)}">${balText(before)}</span> → After: <span class="${balCls(after)}">${balText(after)}</span>`;
+}
+function saveEntry(){
+  syncEntry();
+  const amount = parseFloat(S.amount);
+  if(!(amount>0)) return toast('Enter an amount');
+  if(!S.date) return toast('Pick a date');
+  if(S.type==='income'||S.type==='expense'){ if(!S.cat) return toast('Choose a category'); }
+  if(S.type==='give'||S.type==='take'){
+    if(S.personId==='__new'){ const n=(S._newName||'').trim(); if(!n) return toast("Enter the new person's name");
+      const p={id:uid(),name:n,phone:'',opening:0,note:''}; D().people.push(p); S.personId=p.id; }
+    if(!S.personId) return toast('Choose who this is with');
+  }
+  if(S.type==='transfer' && S.toSpace===D().id && S.accountId===S.toAccountId) return toast('Pick two different accounts');
+  const e = {id:S.id||uid(), ts:S.ts||Date.now(), type:S.type, amount, date:S.date, accountId:S.accountId, note:(S.note||'').trim()};
+  if(e.type==='income'||e.type==='expense'){ e.cat=S.cat; e.sub=S.sub||''; }
+  if(e.type==='give'||e.type==='take') e.personId=S.personId;
+  if(e.type==='transfer'){ e.toAccountId=S.toAccountId; e.toSpace=S.toSpace||D().id; }
+  if(isEgp() && e.type!=='transfer' && S.tenderId) e.tenderId=S.tenderId;
+  const arr=D().entries, i = arr.findIndex(x=>x.id===e.id);
+  if(i>=0) arr[i]=e; else arr.push(e);
+  if(S._recurId){ const r=D().recurring.find(x=>x.id===S._recurId); if(r) r.lastDone=S._recurMonth; }
+  let extra='';
+  if(S._repeat && i<0 && (e.type==='expense'||e.type==='income')){
+    D().recurring.push({id:uid(), type:e.type, cat:e.cat, sub:e.sub, amount:e.amount, accountId:e.accountId, note:e.note, tenderId:e.tenderId||'', day:Math.min(28,+e.date.slice(8)), lastDone:e.date.slice(0,7)});
+    extra=' · repeats monthly';
+  }
+  save(); closeSheet(); toast((i>=0?'Updated ✓':'Saved ✓') + extra + budgetWarn(e)); render();
+}
+function delEntry(){
+  if(!confirm('Delete this entry? It cannot be brought back.')) return;
+  D().entries = D().entries.filter(x=>x.id!==S.id); save(); closeSheet(); toast('Deleted'); render();
+}
+
+/* ---- Person form ---- */
+function openPerson(id){
+  const p = id ? D().people.find(x=>x.id===id) : {name:'',phone:'',opening:0,note:''};
+  const ob = +(p.opening||0);
+  openSheet(`
+  <h3>${id?'Edit person':'New person'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Name *</label><input id="p-name" value="${esc(p.name)}" placeholder="e.g. Rahim Chacha"></div>
+  <div class="f"><label>Phone number</label><input id="p-phone" type="tel" value="${esc(p.phone)}" placeholder="01XXXXXXXXX"></div>
+  <div class="f"><label>Opening balance (what was due before using this app)</label>
+    <div class="f2"><select id="p-dir"><option value="0">Nothing due</option><option value="1" ${ob>0?'selected':''}>I will get</option><option value="-1" ${ob<0?'selected':''}>I have to pay</option></select>
+    <input id="p-open" type="number" inputmode="decimal" min="0" step="any" placeholder="৳ Amount" value="${ob?Math.abs(ob):''}"></div></div>
+  <div class="f"><label>Note</label><input id="p-note" value="${esc(p.note)}" placeholder="e.g. supplier, village home, partner…"></div>
+  <div class="f"><label>Payment due date (optional, for a reminder)</label><input id="p-due" type="date" value="${esc(p.dueDate||'')}"></div>
+  <button class="btn block" onclick="savePerson('${id||''}')">✓ Save</button>
+  ${id?`<button class="btn danger block" style="margin-top:10px" onclick="delPerson('${id}')">🗑️ Delete this person and all their entries</button>`:''}`);
+  if(!id) setTimeout(()=>$('#p-name').focus(),250);
+}
+function savePerson(id){
+  const name = $('#p-name').value.trim(); if(!name) return toast('Enter a name');
+  const dir = +$('#p-dir').value, amt = parseFloat($('#p-open').value)||0;
+  const data = {name, phone:$('#p-phone').value.trim(), note:$('#p-note').value.trim(), opening: dir*amt, dueDate:$('#p-due').value};
+  if(id) Object.assign(D().people.find(x=>x.id===id), data);
+  else { const p={id:uid(),...data}; D().people.push(p); state.pid=p.id; state.tab='person'; }
+  save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delPerson(id){
+  const n = D().entries.filter(e=>e.personId===id).length;
+  if(!confirm(`${person(id).name} and their ${n} entries will be deleted for good. Delete?`)) return;
+  D().people = D().people.filter(p=>p.id!==id); D().entries = D().entries.filter(e=>e.personId!==id);
+  save(); closeSheet(); toast('Deleted'); go('people');
+}
+
+/* ---- Account form ---- */
+function accountUsed(id){
+  const sp=D();
+  return sp.entries.some(e=>e.accountId===id||((!e.toSpace||e.toSpace===sp.id)&&e.toAccountId===id))
+    || sp.securities.some(s=>s.accountId===id||s.retAccountId===id)
+    || db.spaces.some(o=>o.entries.some(e=>e.type==='transfer'&&e.toSpace===sp.id&&e.toAccountId===id));
+}
+function openAccount(id){
+  const a = id ? D().accounts.find(x=>x.id===id) : {icon:'👛',name:'',opening:0};
+  const used = id && accountUsed(id);
+  openSheet(`
+  <h3>${id?'Edit account':'New account'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f2"><div class="f" style="max-width:90px"><label>Icon</label><input id="a-icon" value="${esc(a.icon)}" maxlength="4"></div>
+  <div class="f"><label>Name *</label><input id="a-name" value="${esc(a.name)}" placeholder="e.g. Dutch-Bangla Bank, Rocket"></div></div>
+  <div class="f"><label>Opening balance (money in this account when you started)</label><input id="a-open" type="number" inputmode="decimal" step="any" value="${a.opening||''}" placeholder="৳ 0"></div>
+  <button class="btn block" onclick="saveAccount('${id||''}')">✓ Save</button>
+  ${id && !used && D().accounts.length>1?`<button class="btn danger block" style="margin-top:10px" onclick="delAccount('${id}')">🗑️ Delete account</button>`:''}
+  ${used?`<p class="muted" style="font-size:12.5px">This account has transactions, so it can't be deleted.</p>`:''}`);
+}
+function saveAccount(id){
+  const name=$('#a-name').value.trim(); if(!name) return toast('Enter a name');
+  const data={name, icon:$('#a-icon').value.trim()||'👛', opening:parseFloat($('#a-open').value)||0};
+  if(id) Object.assign(D().accounts.find(x=>x.id===id),data); else D().accounts.push({id:uid(),...data});
+  save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delAccount(id){ if(!confirm('Delete this account?')) return; D().accounts=D().accounts.filter(a=>a.id!==id); save(); closeSheet(); render(); }
+
+/* ---- Category form ---- */
+function openCat(id){
+  const c = id ? D().cats.find(x=>x.id===id) : {icon:'🏷️',name:'',type:'expense',subs:[]};
+  const used = id && D().entries.some(e=>e.cat===id);
+  openSheet(`
+  <h3>${id?'Edit category':'New category'}<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <div class="f"><label>Type</label><select id="c-type" ${id?'disabled':''}><option value="expense" ${c.type==='expense'?'selected':''}>Expense</option><option value="income" ${c.type==='income'?'selected':''}>Income</option></select></div>
+  <div class="f2"><div class="f" style="max-width:90px"><label>Icon</label><input id="c-icon" value="${esc(c.icon)}" maxlength="4"></div>
+  <div class="f"><label>Name *</label><input id="c-name" value="${esc(c.name)}"></div></div>
+  <div class="f"><label>Sub-categories (separate with commas)</label><textarea id="c-subs" rows="3" placeholder="e.g. Rice, Lentils, Oil">${esc(c.subs.join(', '))}</textarea></div>
+  <button class="btn block" onclick="saveCat('${id||''}')">✓ Save</button>
+  ${id&&!used&&id!=='bill'?`<button class="btn danger block" style="margin-top:10px" onclick="delCat('${id}')">🗑️ Delete category</button>`:''}
+  ${used?`<p class="muted" style="font-size:12.5px">This category has transactions, so it can't be deleted.</p>`:''}`);
+}
+function saveCat(id){
+  const name=$('#c-name').value.trim(); if(!name) return toast('Enter a name');
+  const data={name, icon:$('#c-icon').value.trim()||'🏷️', subs:$('#c-subs').value.split(/[,\n]/).map(s=>s.trim()).filter(Boolean)};
+  if(id) Object.assign(D().cats.find(x=>x.id===id),data); else D().cats.push({id:uid(),type:$('#c-type').value,...data});
+  save(); closeSheet(); toast('Saved ✓'); render();
+}
+function delCat(id){ if(!confirm('Delete this category?')) return; D().cats=D().cats.filter(c=>c.id!==id); save(); closeSheet(); render(); }
+
+/* ================= Backup ================= */
+function download(name, content, type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type})); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportJSON(){
+  db.lastBackup = Date.now(); save();
+  download(`my-hisab-backup-${today()}.json`, JSON.stringify(db,null,1), 'application/json');
+  toast('Backup file downloading'); render();
+}
+function importJSON(input){
+  const f=input.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{
+    const d=JSON.parse(r.result);
+    const ok = Array.isArray(d.spaces) || (Array.isArray(d.entries)&&Array.isArray(d.people)&&Array.isArray(d.accounts));
+    if(!ok) throw 0;
+    const n = d.spaces ? d.spaces.reduce((a,s)=>a+s.entries.length,0) : d.entries.length;
+    if(!confirm(`This backup has ${n} transactions. It will replace everything currently in the app. Continue?`)) return;
+    db=migrate(d); save(); toast('Restored from backup ✓'); go('home');
+  }catch(e){ toast("That file isn't a valid backup"); } finally{ input.value=''; } };
+  r.readAsText(f);
+}
+function exportCSV(){
+  const T={income:'Income',expense:'Expense',give:'Gave',take:'Received',transfer:'Transfer'};
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const cur=db.current, rows=[['Section','Date','Type','Amount','Category','Sub-category','Tender','Person','Account','To','Gross bill','VAT','AIT','Retention','Note']];
+  for(const sp of db.spaces){
+    db.current=sp.id;
+    for(const e of [...sp.entries].sort(byAsc)){
+      const to = e.type==='transfer' ? (e.toSpace&&e.toSpace!==sp.id ? `${spaceById(e.toSpace)?.name}: ${acc(e.toAccountId,spaceById(e.toSpace)||sp).name}` : acc(e.toAccountId).name) : '';
+      rows.push([sp.name,e.date,T[e.type],e.amount,e.cat?cat(e.cat).name:'',e.sub||'',tender(e.tenderId)?.name||'',e.personId?person(e.personId).name:'',acc(e.accountId).name,to,e.bill?.gross??'',e.bill?.vat??'',e.bill?.ait??'',e.bill?.ret??'',e.note||'']);
+    }
+  }
+  rows.push([]); rows.push(['Securities']); rows.push(['Section','Date','Type','Tender','Amount','Status','Returned/Forfeited on','Note']);
+  for(const sp of db.spaces){ db.current=sp.id; for(const s of sp.securities) rows.push([sp.name,s.date,(SEC_KIND[s.kind]||SEC_KIND.other)[1],tender(s.tenderId)?.name||'',s.amount,s.status,s.retDate||'',s.note||'']); }
+  rows.push([]); rows.push(['Dues summary']); rows.push(['Section','Person','Phone','Balance','Status']);
+  for(const sp of db.spaces){ db.current=sp.id; for(const p of sp.people){ const b=personBal(p.id); rows.push([sp.name,p.name,p.phone||'',Math.abs(b),b>0.001?'I will get':b<-0.001?'I have to pay':'Settled']); } }
+  db.current=cur;
+  download(`my-hisab-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8');
+}
+function resetAll(){
+  if(!confirm('All records in every section (people, transactions, tenders, accounts) will be deleted for good. Have you taken a backup?')) return;
+  if(prompt('To confirm, type DELETE below')!=='DELETE') return toast('Nothing was deleted');
+  db=fresh(); save(); toast('All records deleted'); go('home');
+}
+
+/* ================= Start ================= */
+render();
+if(db.pinHash) showLock();
+let hiddenAt=0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden) hiddenAt=Date.now();
+  else if(db.pinHash && hiddenAt && Date.now()-hiddenAt>60000) showLock();
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
