@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="My Hisab">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>My Hisab</title>
 <style>
 :root{
@@ -92,6 +93,10 @@ header.top h1{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;
 .btn.take{background:var(--green-soft);color:var(--green)}
 .btn.danger{background:var(--red-soft);color:var(--red)}
 .btn.block{width:100%}
+.install{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--brand);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.install img{width:44px;height:44px;border-radius:11px;flex:none}
+.install .mid{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.install .mid b{display:block;color:var(--ink);font-size:15px}
 .note{font-size:12.5px;color:var(--muted);background:var(--brand-soft);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .warn{background:var(--red-soft);color:var(--red)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -513,6 +518,30 @@ async function savePin(off){
   db.pinHash=await hashPin(n); save(); closeSheet(); toast('PIN lock is on ✓'); render();
 }
 
+/* ================= Install on phone ================= */
+let installEvt=null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt=e; if(state.tab==='home') render(); });
+window.addEventListener('appinstalled', () => { installEvt=null; toast('Installed ✓ Open My Hisab from your home screen'); render(); });
+function installCard(){
+  if(isStandalone() || localStorage.getItem('hisab-install-hide')) return '';
+  return `<div class="install"><img src="icon-192.png" alt="">
+    <div class="mid"><b>Install My Hisab</b>Put it on your home screen and use it like an app, even offline.</div>
+    <button class="mini" onclick="installApp()">Install</button>
+    <button class="icon-btn" onclick="localStorage.setItem('hisab-install-hide','1');render()" aria-label="Hide">✕</button></div>`;
+}
+async function installApp(){
+  if(installEvt){ installEvt.prompt(); const r=await installEvt.userChoice; installEvt=null; if(r.outcome!=='accepted') render(); return; }
+  const steps = isIOS()
+    ? `<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <span style="font-size:18px">⎋</span> at the bottom.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>`
+    : `<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.</li>`;
+  openSheet(`<h3>Install on your phone<button class="icon-btn" onclick="closeSheet()" aria-label="Close">✕</button></h3>
+  <ol style="padding-left:20px;line-height:1.9;font-size:14.5px">${steps}</ol>
+  <div class="note">The ৳ My Hisab icon then appears on your home screen. Your records stay on this phone.</div>
+  <button class="btn block" onclick="closeSheet()">OK</button>`);
+}
+
 /* ================= State & navigation ================= */
 const state = { tab:'home', pid:null, tid:null, month:today().slice(0,7), etype:'all', pf:'all', tf:'all', sf:'locked', q:'', eq:'', tq:'', rmode:'month', open:{} };
 function go(tab, extra={}){ Object.assign(state,{tab},extra); render(); window.scrollTo(0,0); }
@@ -618,6 +647,7 @@ function vHome(){
   }
   const others = db.spaces.filter(s=>s.kind!=='personal');
   $('#view').innerHTML = `
+  ${installCard()}
   ${needBackup?`<div class="note warn" onclick="exportJSON()">⚠️ No backup in over a week. Tap here to download a backup file.</div>`:''}
   <section class="hero ${biz?'biz':''}">
     <small>${biz?'Business money (all accounts)':'Total money across all accounts'}</small>
