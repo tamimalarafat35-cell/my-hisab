@@ -138,6 +138,10 @@ async function firstSync(){
       const skip = new Set(db.spaces.filter(s => !s.entries.length && !s.people.length && !s.tenders.length && !s.securities.length
         && cloudSpaces.some(c => c.kind===s.kind && c.name===s.name && c.id!==s.id)).map(s=>s.id));
       for(const [k,v] of Object.entries(local)) if(!skip.has(k.split('~')[1])) m[k] = v;
+      // Likewise drop an empty cloud section that duplicates a section this device has records in
+      const hasRecords = id => Object.keys(cloud).some(k => k.startsWith(`r~${id}~`) && !/~(cats|accounts)~/.test(k));
+      const dupCloud = cloudSpaces.filter(c => !hasRecords(c.id) && db.spaces.some(s => s.kind===c.kind && s.name===c.name && s.id!==c.id && !skip.has(s.id)));
+      for(const c of dupCloud) for(const k of Object.keys(m)) if(k.split('~')[1]===c.id) delete m[k];
     }
     applyMap(m); shadow = hashAll(cloud); saveShadow(); push();
   }
