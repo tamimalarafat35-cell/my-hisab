@@ -312,7 +312,7 @@ function migrate(d){
   return d;
 }
 let db = migrate(load());
-function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); if(window.__onSave) window.__onSave(); }
 save();
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 const D = () => db.spaces.find(s=>s.id===db.current) || db.spaces[0];
@@ -496,10 +496,11 @@ async function pinKey(k){
   drawLock();
   if(pinBuf.length===4){ const ok = await hashPin(pinBuf)===db.pinHash; pinBuf=''; if(ok) $('#lock').classList.remove('show'); else drawLock('Wrong PIN, try again'); }
 }
-function forgotPin(){
-  if(!confirm("Without the PIN the app can't be opened. The only way back in is to erase all records on this phone and then restore them from your backup file (Settings → Restore). Continue?")) return;
+async function forgotPin(){
+  if(!confirm("Without the PIN the app can't be opened. The only way back in is to erase the records on this phone, then get them back by signing in with Google (if cloud backup was on) or from a backup file. Continue?")) return;
   if(prompt('Type DELETE to erase everything and start over')!=='DELETE') return;
-  db=fresh(); save(); $('#lock').classList.remove('show'); toast('Erased. Restore your backup from Settings.'); go('settings');
+  if(window.cloudForget) await cloudForget();
+  db=fresh(); save(); $('#lock').classList.remove('show'); toast('Erased from this phone. Sign in with Google in Settings to get your records back.'); go('settings');
 }
 function openPinSetup(){
   const pinIn = id => `<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">`;
@@ -647,6 +648,7 @@ function vHome(){
   }
   const others = db.spaces.filter(s=>s.kind!=='personal');
   $('#view').innerHTML = `
+  ${window.cloudCard?cloudCard():''}
   ${installCard()}
   ${needBackup?`<div class="note warn" onclick="exportJSON()">⚠️ No backup in over a week. Tap here to download a backup file.</div>`:''}
   <section class="hero ${biz?'biz':''}">
@@ -1090,11 +1092,13 @@ function vSettings(){
   <div class="sec-h"><h2>Monthly budgets</h2><button class="link" onclick="openBudgets()">Edit</button></div>
   <div class="card" style="font-size:13px">${Object.keys(sp.budgets).length?`${Object.keys(sp.budgets).length} categor${Object.keys(sp.budgets).length===1?'y has':'ies have'} a budget. Reports show how much is used.`:'No budgets yet. Set a monthly limit per category and get a warning when you get close.'}</div>
 
+  ${window.cloudSettingsHTML?cloudSettingsHTML():''}
+
   <div class="sec-h"><h2>App lock</h2></div>
   <div class="list"><button class="row" onclick="openPinSetup()"><div class="av">🔒</div><div class="mid"><div class="t">PIN lock: ${db.pinHash?'On':'Off'}</div><div class="s">${db.pinHash?'Tap to change or remove the PIN':'Ask for a 4-digit PIN when the app opens'}</div></div></button></div>
 
   <div class="sec-h"><h2>Backup (all sections, very important)</h2></div>
-  <div class="note">All your records are stored only in this phone's browser. If the browser data is cleared or the phone is lost, the records are gone too. Download a backup file once a week and keep it in Google Drive or somewhere safe.${db.lastBackup?`<br>Last backup: ${fmtDate(new Date(db.lastBackup).toISOString().slice(0,10))}`:''}</div>
+  <div class="note">${window.cloudOn&&cloudOn()?'Your records are saved in the cloud. A backup file is an extra copy you keep yourself: download one once a month and keep it in Google Drive.':"Your records are stored only in this device's browser. If the browser data is cleared or the device is lost, the records are gone too. Turn on cloud backup above, or download a backup file once a week and keep it in Google Drive."}${db.lastBackup?`<br>Last backup: ${fmtDate(new Date(db.lastBackup).toISOString().slice(0,10))}`:''}</div>
   <div class="list">
     <button class="row" onclick="exportJSON()"><div class="av">💾</div><div class="mid"><div class="t">Download backup</div><div class="s">Every section in one file</div></div></button>
     <button class="row" onclick="$('#importFile').click()"><div class="av">📂</div><div class="mid"><div class="t">Restore from backup</div><div class="s">Choose an earlier backup file</div></div></button>
@@ -1368,7 +1372,7 @@ function exportCSV(){
   download(`my-hisab-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(',')).join('\n'), 'text/csv;charset=utf-8');
 }
 function resetAll(){
-  if(!confirm('All records in every section (people, transactions, tenders, accounts) will be deleted for good. Have you taken a backup?')) return;
+  if(!confirm(`All records in every section (people, transactions, tenders, accounts) will be deleted for good${window.cloudOn&&cloudOn()?', from this device, the cloud and your other devices. Earlier days stay available under Cloud backup → Go back to an earlier day':''}. Continue?`)) return;
   if(prompt('To confirm, type DELETE below')!=='DELETE') return toast('Nothing was deleted');
   db=fresh(); save(); toast('All records deleted'); go('home');
 }
@@ -1383,5 +1387,6 @@ document.addEventListener('visibilitychange', () => {
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script type="module" src="sync.js"></script>
 </body>
 </html>
